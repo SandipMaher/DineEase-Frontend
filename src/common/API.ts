@@ -2,10 +2,13 @@ import axios from "axios";
 import type { AxiosRequestConfig, AxiosResponse } from "axios";
 
 /* =========================================
-   🌐 BASE URL
+   🌐 BASE URL (ENV READY)
 ========================================= */
-export const BASE_URL = "http://localhost:5000/api";
-// export const BASE_URL = "http://localhost:5001/api";
+export const BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
+
+export const FILE_BASE_URL =
+  import.meta.env.VITE_FILE_BASE_URL || "http://localhost:5000";
 
 /* =========================================
    🔥 AXIOS INSTANCE
@@ -14,53 +17,72 @@ const apiClient = axios.create({
   baseURL: BASE_URL,
   headers: {
     Accept: "application/json",
-    "Content-Type": "application/json",
   },
+  timeout: 10000, // 10s safety
 });
 
 /* =========================================
-   🔐 REQUEST INTERCEPTOR
-   (Customer token if exists)
+   🔐 OPTIONAL CUSTOMER TOKEN
 ========================================= */
-apiClient.interceptors.request.use((config) => {
-  const token =
-    localStorage.getItem("customer_token") ||
-    sessionStorage.getItem("customer_token");
+apiClient.interceptors.request.use(
+  (config) => {
+    const token =
+      localStorage.getItem("customer_token") ||
+      sessionStorage.getItem("customer_token");
 
-  // ⚠️ Token is optional for customer menu
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+/* =========================================
+   ❗ RESPONSE ERROR HANDLING
+========================================= */
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    console.error("Customer API Error:", error?.response?.data || error.message);
+
+    return Promise.reject(
+      error?.response?.data || {
+        message: "Something went wrong. Please try again.",
+      }
+    );
   }
-
-  return config;
-});
+);
 
 /* =========================================
    🔗 CUSTOMER API PATHS
 ========================================= */
-export const URL_PATH = {
+export const CUSTOMER_PATH = {
   /* ---------- MENU ---------- */
   GetCategories: "/menu/category",
   GetDishes: "/menu/dish",
+  GetDishById: (id: string) => `/menu/dish/${id}`,
 
   /* ---------- ORDERS ---------- */
-  ActiveOrder: (tableId: string) => `/orders/active/${tableId}`, // GET
-  PlaceOrder: "/orders", // POST
+  ActiveOrder: (tableId: string) => `/orders/active/${tableId}`,
+  PlaceOrder: "/orders",
+  GetOrderById: (id: string) => `/orders/${id}`,
 
-  /* ---------- TABLE (optional, if needed) ---------- */
+  /* ---------- TABLES ---------- */
   GetTables: "/tables",
 } as const;
 
 /* =========================================
-   ✅ API HELPER (Typed)
+   ✅ GENERIC API HELPER
 ========================================= */
 type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
-export default async function API<T = any>(
+export default async function customerAPI<T = any>(
   method: HttpMethod,
   path: string,
   data?: unknown,
-  config: AxiosRequestConfig = {}
+  config?: AxiosRequestConfig
 ): Promise<T> {
   const res: AxiosResponse<T> = await apiClient({
     method,
