@@ -9,6 +9,7 @@ import ARView from "./screens/ARView";
 import Cart from "./screens/Cart";
 import Checkout from "./screens/Checkout";
 import OrderSuccess from "./screens/OrderSuccess";
+import Scan from "./screens/Scan";
 
 export default function App() {
   return (
@@ -18,9 +19,11 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/contact" element={<Contact />} />
 
+{/* QR Flow */}
+        <Route path="/scan" element={<Scan />} />
+        <Route path="/menu" element={<Menu />} />
 
         {/* Customer flow */}
-        <Route path="/menu" element={<Menu />} />
         <Route path="/dish/:dishId" element={<DishDetails />} />
         <Route path="/ar/:dishId" element={<ARView />} />
         <Route path="/cart" element={<Cart />} />
@@ -28,7 +31,7 @@ export default function App() {
         <Route path="/order-success/:orderId" element={<OrderSuccess />} />
 
         {/* Fallback */}
-        <Route path="*" element={<Navigate to="/menu" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );

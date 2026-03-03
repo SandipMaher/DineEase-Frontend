@@ -1,10 +1,12 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, {useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { colors } from "../common/Colors";
 import { FiSearch, FiShoppingCart } from "react-icons/fi";
+import API, { URL_PATH } from "../common/API";
 
+// ---------------- Types ----------------
 type Dish = {
   id: string;
   name: string;
@@ -16,48 +18,10 @@ type Dish = {
   category: string;
 };
 
-const demoDishes: Dish[] = [
-  {
-    id: "d1",
-    name: "Paneer Butter Masala",
-    desc: "Rich creamy gravy with paneer cubes.",
-    price: 220,
-    qtyLabel: "250g",
-    available: true,
-    category: "Main Course",
-  },
-  {
-    id: "d2",
-    name: "Veg Biryani",
-    desc: "Aromatic basmati rice with spices.",
-    price: 180,
-    qtyLabel: "1 Plate",
-    available: true,
-    category: "Main Course",
-  },
-  {
-    id: "d3",
-    name: "French Fries",
-    desc: "Crispy fries with seasoning.",
-    price: 90,
-    qtyLabel: "150g",
-    available: false,
-    category: "Starters",
-  },
-  {
-    id: "d4",
-    name: "Chocolate Brownie",
-    desc: "Warm brownie with chocolate sauce.",
-    price: 140,
-    qtyLabel: "1 Pc",
-    available: true,
-    category: "Desserts",
-  },
-];
-
-const categories = ["All", "Starters", "Main Course", "Desserts", "Beverages"];
 
 export default function Menu() {
+
+    // ---------------- UI state ----------------
   const navigate = useNavigate();
   const [params] = useSearchParams();
 
@@ -65,14 +29,80 @@ export default function Menu() {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [query, setQuery] = useState<string>("");
 
-  const filtered = useMemo(() => {
-    return demoDishes.filter((d) => {
-      const catOk = selectedCategory === "All" ? true : d.category === selectedCategory;
-      const q = query.trim().toLowerCase();
-      const qOk = q.length === 0 ? true : (d.name.toLowerCase().includes(q) || d.desc.toLowerCase().includes(q));
-      return catOk && qOk;
-    });
-  }, [selectedCategory, query]);
+  const [dishes, setDishes] = useState<Dish[]>([]);
+const [categories, setCategories] = useState<string[]>(["All"]);
+const [loading, setLoading] = useState(false);
+
+
+//------------Fillter-----------------
+const filtered = useMemo(() => {
+  return dishes.filter((d) => {
+    const catOk =
+      selectedCategory === "All" ? true : d.category === selectedCategory;
+
+    const q = query.trim().toLowerCase();
+    const qOk =
+      q.length === 0
+        ? true
+        : d.name.toLowerCase().includes(q) ||
+          d.desc.toLowerCase().includes(q);
+
+    return catOk && qOk;
+  });
+}, [dishes, selectedCategory, query]);
+
+  // ---------------- Fetch Categories ----------------
+
+const fetchCategories = async () => {
+  try {
+    const res = await API("GET", URL_PATH.GetCategories);
+    const data = res?.data || [];
+
+    setCategories(["All", ...data.map((c: any) => c.name)]);
+  } catch (err: any) {
+    alert(err?.response?.data?.message || "Failed to load categories");
+  }
+};
+
+const fetchDishes = async () => {
+  setLoading(true);
+  try {
+    const res = await API("GET", URL_PATH.GetDishes);
+    const data = res?.data || [];
+
+    const mapped: Dish[] = data.map((d: any) => ({
+      id: d._id,
+      name: d.name,
+      desc: d.description || "Delicious dish",
+      price: d.price,
+      qtyLabel: d.qtyLabel || "1 Plate",
+      available: d.isAvailable !== false,
+      category: d.categoryId?.name || "Others",
+    }));
+
+    setDishes(mapped);
+  } catch (err: any) {
+    alert(err?.response?.data?.message || "Failed to load menu");
+  } finally {
+    setLoading(false);
+  }
+};
+
+
+
+
+
+
+
+  // ---------------- useEffect ----------------
+
+useEffect(() => {
+  fetchCategories();
+  fetchDishes();
+}, []);
+
+
+  // ---------------- UI ----------------
 
   return (
     <div

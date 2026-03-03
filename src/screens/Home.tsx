@@ -37,26 +37,28 @@ export default function Home() {
         </p>
 
         <div className="mt-8 flex flex-col gap-3">
+          {/* 🔥 Scan QR Button */}
           <button
-            onClick={() => nav("/menu?table=1")}
-            className="rounded-2xl px-6 py-3 text-sm font-bold"
+            onClick={() => nav("/scan")}
+            className="rounded-2xl px-6 py-3 text-sm font-bold transition"
             style={{
               backgroundColor: colors.primary,
               color: colors.white,
             }}
           >
-            View Menu
+            Scan QR
           </button>
 
+          {/* 🧪 Optional: direct menu access (dev/testing only) */}
           <button
-            onClick={() => nav("/login")}
-            className="rounded-2xl px-6 py-3 text-sm font-bold"
+            onClick={() => nav("/menu?table=1")}
+            className="rounded-2xl px-6 py-3 text-sm font-bold transition"
             style={{
               backgroundColor: colors.neutral?.[900],
               color: colors.white,
             }}
           >
-            Admin Login
+            View Menu
           </button>
         </div>
       </div>
