@@ -10,6 +10,7 @@ import Cart from "./screens/Cart";
 import Checkout from "./screens/Checkout";
 import OrderSuccess from "./screens/OrderSuccess";
 import Scan from "./screens/Scan";
+import OrderWaiting from "./screens/OrderWaiting";
 
 export default function App() {
   return (
@@ -22,6 +23,9 @@ export default function App() {
 {/* QR Flow */}
         <Route path="/scan" element={<Scan />} />
         <Route path="/menu" element={<Menu />} />
+        
+         {/* ✅ Order flow */}
+        <Route path="/order-waiting/:orderId" element={<OrderWaiting />} />
 
         {/* Customer flow */}
         <Route path="/dish/:dishId" element={<DishDetails />} />

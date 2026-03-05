@@ -63,6 +63,7 @@ const placeOrder = async () => {
   try {
     const payload = {
       tableId,
+        source: "qr",
       items: items.map((i) => ({
         dishId: i._id,
         name: i.name,
@@ -77,11 +78,17 @@ const placeOrder = async () => {
       payload
     );
 
-    const orderId = res?.data?._id;
+    const order = res?.data || res;
+    // const orderId = res?.data?._id;
+    const orderId = order?._id;
 
     localStorage.removeItem("cart");
 
-    nav(`/order-success/${orderId}?tableId=${tableId}`);
+   if (order?.status === "pending") {
+  nav(`/order-waiting/${orderId}?tableId=${tableId}`);
+} else {
+  nav(`/order-success/${orderId}?tableId=${tableId}`);
+}
 
   } catch (err) {
     console.error(err);
