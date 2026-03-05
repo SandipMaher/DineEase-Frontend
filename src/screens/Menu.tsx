@@ -28,6 +28,9 @@ export default function Menu() {
   const [categories, setCategories] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const [restaurantName, setRestaurantName] = useState("");
+  const [tableNumber, setTableNumber] = useState("");
+
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [query, setQuery] = useState("");
 
@@ -64,44 +67,95 @@ export default function Menu() {
     setCartCount(cart.length);
   };
 
+  // useEffect(() => {
+  //   updateCartCount();
+  // }, []);
+
+  // /* ================= FETCH MENU ================= */
+  // useEffect(() => {
+  //   if (!tableId) return;
+  //   const fetchMenu = async () => {
+  //     try {
+  //       setLoading(true);
+
+  //       const dishRes: any = await customerAPI(
+  //         "GET",
+  //         `${CUSTOMER_PATH.GetDishes}?tableId=${tableId}`,
+  //       );
+
+  //       const categoryRes: any = await customerAPI(
+  //         "GET",
+  //         `${CUSTOMER_PATH.GetCategories}?tableId=${tableId}`,
+  //       );
+
+  //       // If backend returns { data: [...] }
+  //       const dishData = dishRes.data || dishRes;
+  //       const categoryData = categoryRes.data || categoryRes;
+
+  //       setDishes(dishData);
+
+  //       setCategories(["All", ...categoryData.map((c: any) => c.name)]);
+  //     } catch (error) {
+  //       console.error("Failed to fetch menu", error);
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   };
+
+  //   fetchMenu();
+  // }, [tableId]);
+
+  // useEffect(() => {
+  //   if (!tableId) return;
+
+  //   const fetchTableInfo = async () => {
+  //     try {
+  //       const tableRes: any = await customerAPI(
+  //         "GET",
+  //         CUSTOMER_PATH.GetPublicTable(tableId),
+  //       );
+
+  //       const tableData = tableRes.data || tableRes;
+
+  //       setRestaurantName(tableData.restaurantName);
+  //       setTableNumber(tableData.tableNumber);
+  //     } catch (err) {
+  //       console.error("Failed to fetch table info", err);
+  //     }
+  //   };
+
+  //   fetchTableInfo();
+  // }, [tableId]);
+
   useEffect(() => {
-    updateCartCount();
-  }, []);
+  if (!tableId) return;
 
-  /* ================= FETCH MENU ================= */
-  useEffect(() => {
-    if (!tableId) return;
-    const fetchMenu = async () => {
-      try {
-        setLoading(true);
+  const fetchMenu = async () => {
+    try {
+      setLoading(true);
 
-        const dishRes: any = await customerAPI(
-          "GET",
-          `${CUSTOMER_PATH.GetDishes}?tableId=${tableId}`,
-        );
+      const res: any = await customerAPI(
+        "GET",
+        CUSTOMER_PATH.GetPublicMenu(tableId)
+      );
 
-        const categoryRes: any = await customerAPI(
-          "GET",
-          `${CUSTOMER_PATH.GetCategories}?tableId=${tableId}`,
-        );
+      const data = res.data || res;
 
-        // If backend returns { data: [...] }
-        const dishData = dishRes.data || dishRes;
-        const categoryData = categoryRes.data || categoryRes;
+      setRestaurantName(data.restaurantName);
+      setTableNumber(data.tableNumber);
 
-        setDishes(dishData);
+      setDishes(data.dishes);
+      setCategories(["All", ...data.categories.map((c:any) => c.name)]);
 
-        setCategories(["All", ...categoryData.map((c: any) => c.name)]);
-      } catch (error) {
-        console.error("Failed to fetch menu", error);
-      } finally {
-        setLoading(false);
-      }
-    };
+    } catch (err) {
+      console.error("Menu load failed", err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    fetchMenu();
-  }, [tableId]);
-
+  fetchMenu();
+}, [tableId]);
   /* ================= FILTER ================= */
   const filtered = useMemo(() => {
     return dishes.filter((d) => {
@@ -139,7 +193,9 @@ export default function Menu() {
             <div className="h-10 w-10 rounded-full bg-yellow-500 flex items-center justify-center text-white font-bold">
               🍽
             </div>
-            <h1 className="text-lg font-bold">The Golden Grill</h1>
+            <h1 className="text-lg font-bold">
+              {restaurantName || "Restaurant"}
+            </h1>
           </div>
 
           <div
@@ -149,7 +205,7 @@ export default function Menu() {
               color: colors.white,
             }}
           >
-            Table {tableId}
+            Table {tableNumber || "..."}
           </div>
         </div>
         {/* SEARCH */}

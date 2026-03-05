@@ -1,15 +1,40 @@
 "use client";
 
-import React from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { colors } from "../common/Colors";
 import { FiCheckCircle, FiHome } from "react-icons/fi";
+import customerAPI, { CUSTOMER_PATH, FILE_BASE_URL } from "../common/API";
 
 export default function OrderSuccess() {
   const nav = useNavigate();
   const { orderId } = useParams();
   const [params] = useSearchParams();
-  const tableId = params.get("table") || "1";
+  const tableId = params.get("tableId");
+  const [tableNumber, setTableNumber] = useState("");
+  const [orderNumber, setOrderNumber] = useState("");
+
+  useEffect(() => {
+    if (!tableId) return;
+
+    const fetchTable = async () => {
+      try {
+        const res: any = await customerAPI(
+          "GET",
+          CUSTOMER_PATH.GetPublicTable(tableId),
+        );
+
+        const data = res.data || res;
+
+        setTableNumber(data.tableNumber);
+        setOrderNumber(data.orderNumber);
+      } catch (err) {
+        console.error("Table fetch failed", err);
+      }
+    };
+
+    fetchTable();
+  }, [tableId]);
 
   return (
     <div
@@ -49,7 +74,9 @@ export default function OrderSuccess() {
             style={{ color: colors.textSecondary }}
           >
             Order ID:{" "}
-            <span style={{ color: colors.textPrimary }}>{orderId}</span>
+            <span style={{ color: colors.textPrimary }}>
+              {orderNumber || "..."}
+            </span>
           </p>
 
           <p
@@ -57,13 +84,15 @@ export default function OrderSuccess() {
             style={{ color: colors.textSecondary }}
           >
             Table:{" "}
-            <span style={{ color: colors.textPrimary }}>#{tableId}</span>
+            <span style={{ color: colors.textPrimary }}>
+              {tableNumber || "..."}
+            </span>
           </p>
 
           {/* Button */}
           <div className="mt-7">
             <button
-              onClick={() => nav(`/menu?table=${tableId}`)}
+              onClick={() => nav(`/menu?tableId=${tableId}`)}
               className="flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold transition"
               style={{
                 backgroundColor: colors.primary,

@@ -18,6 +18,7 @@ export default function Cart() {
   const nav = useNavigate();
   const [params] = useSearchParams();
   const tableId = params.get("tableId");
+  const [tableNumber, setTableNumber] = useState("");
 
   // UI demo state (later replace with real cart store)
  const [items, setItems] = useState<CartItem[]>([]);
@@ -88,6 +89,29 @@ const placeOrder = async () => {
     alert("Failed to place order");
   }
 };
+
+
+useEffect(() => {
+  if (!tableId) return;
+
+  const fetchTable = async () => {
+    try {
+      const res: any = await customerAPI(
+        "GET",
+        CUSTOMER_PATH.GetPublicTable(tableId)
+      );
+
+      const data = res.data || res;
+
+      setTableNumber(data.tableNumber);
+    } catch (err) {
+      console.error("Table fetch failed", err);
+    }
+  };
+
+  fetchTable();
+}, [tableId]);
+
   return (
     <div
       className="min-h-screen"
@@ -99,7 +123,7 @@ const placeOrder = async () => {
         {/* Header */}
         <div className="flex items-center justify-between">
           <button
-            onClick={() => nav(-1)}
+            onClick={() => nav(`/menu?tableId=${tableId}`)}
             className="flex items-center gap-2 rounded-3xl px-3 py-2 text-sm font-bold"
             style={{ backgroundColor: colors.white ?? "#fff", border: `1px solid ${colors.neutral?.[200] ?? "#E5E7EB"}`, color: colors.neutral?.[900] ?? "#111827" }}
           >
@@ -111,7 +135,7 @@ const placeOrder = async () => {
             className="rounded-3xl px-3 py-2 text-xs font-bold"
             style={{ backgroundColor: colors.neutral?.[900] ?? "#111827", color: colors.white ?? "#fff" }}
           >
-            Table #{tableId}
+            Table #{tableNumber || "..."}
           </div>
         </div>
 

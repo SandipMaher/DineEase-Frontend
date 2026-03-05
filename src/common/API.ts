@@ -72,6 +72,8 @@ export const CUSTOMER_PATH = {
 
   /* ---------- TABLES ---------- */
   GetTables: "/tables",
+  GetPublicTable: (tableId: string) => `/tables/public/${tableId}`,
+  GetPublicMenu: (tableId: string) => `/menu/public/menu/${tableId}`,
   
 } as const;
 
