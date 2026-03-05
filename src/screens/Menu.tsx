@@ -70,15 +70,19 @@ export default function Menu() {
 
   /* ================= FETCH MENU ================= */
   useEffect(() => {
+    if (!tableId) return;
     const fetchMenu = async () => {
       try {
         setLoading(true);
 
-        const dishRes: any = await customerAPI("GET", CUSTOMER_PATH.GetDishes);
+        const dishRes: any = await customerAPI(
+          "GET",
+          `${CUSTOMER_PATH.GetDishes}?tableId=${tableId}`,
+        );
 
         const categoryRes: any = await customerAPI(
           "GET",
-          CUSTOMER_PATH.GetCategories,
+          `${CUSTOMER_PATH.GetCategories}?tableId=${tableId}`,
         );
 
         // If backend returns { data: [...] }
@@ -96,7 +100,7 @@ export default function Menu() {
     };
 
     fetchMenu();
-  }, []);
+  }, [tableId]);
 
   /* ================= FILTER ================= */
   const filtered = useMemo(() => {
@@ -217,7 +221,9 @@ export default function Menu() {
 
                 <div className="flex gap-2 mt-3">
                   <button
-                    onClick={() => navigate(`/ar/${dish._id}?tableId=${tableId}`)}
+                    onClick={() =>
+                      navigate(`/ar/${dish._id}?tableId=${tableId}`)
+                    }
                     className="flex-1 text-sm py-2 rounded-xl font-semibold"
                     style={{
                       backgroundColor: colors.primary,
