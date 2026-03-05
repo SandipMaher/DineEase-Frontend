@@ -69,6 +69,9 @@ export const CUSTOMER_PATH = {
   PlaceOrder: "/orders/place",
   // CreateOrder: "/orders/create",
   GetOrderById: (id: string) => `/orders/${id}`,
+  DeleteOrder: (id: string) => `/orders/${id}`,
+  
+GetPublicOrderStatus: (id: string) => `/orders/public/${id}`,
 
   /* ---------- TABLES ---------- */
   GetTables: "/tables",
