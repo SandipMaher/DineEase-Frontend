@@ -1,37 +1,93 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect} from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { colors } from "../common/Colors";
 import { FiArrowLeft, FiMinus, FiPlus, FiTrash2 } from "react-icons/fi";
+import customerAPI, { CUSTOMER_PATH, FILE_BASE_URL } from "../common/API";
 
 type CartItem = {
-  id: string;
+  _id: string;
   name: string;
   price: number;
+  image?:string;
   qty: number;
 };
 
 export default function Cart() {
   const nav = useNavigate();
   const [params] = useSearchParams();
-  const tableId = params.get("table") || "1";
+  const tableId = params.get("tableId");
 
   // UI demo state (later replace with real cart store)
-  const [items, setItems] = useState<CartItem[]>([
-    { id: "d1", name: "Paneer Butter Masala", price: 220, qty: 1 },
-    { id: "d2", name: "Veg Biryani", price: 180, qty: 2 },
-  ]);
+ const [items, setItems] = useState<CartItem[]>([]);
+
+ useEffect(() => {
+  const cart = JSON.parse(localStorage.getItem("cart") || "[]");
+  setItems(cart);
+}, []);
+
+ 
 
   const subtotal = useMemo(() => items.reduce((sum, i) => sum + i.price * i.qty, 0), [items]);
   const gst = useMemo(() => Math.round(subtotal * 0.05), [subtotal]); // 5% demo
   const total = subtotal + gst;
 
-  const inc = (id: string) => setItems((prev) => prev.map((i) => (i.id === id ? { ...i, qty: i.qty + 1 } : i)));
-  const dec = (id: string) =>
-    setItems((prev) => prev.map((i) => (i.id === id ? { ...i, qty: Math.max(1, i.qty - 1) } : i)));
-  const remove = (id: string) => setItems((prev) => prev.filter((i) => i.id !== id));
+const inc = (id: string) => {
+  const updated = items.map((i) =>
+    i._id === id ? { ...i, qty: i.qty + 1 } : i
+  );
 
+  setItems(updated);
+  localStorage.setItem("cart", JSON.stringify(updated));
+};
+
+const dec = (id: string) => {
+  const updated = items.map((i) =>
+    i._id === id ? { ...i, qty: Math.max(1, i.qty - 1) } : i
+  );
+
+  setItems(updated);
+  localStorage.setItem("cart", JSON.stringify(updated));
+};
+
+const remove = (id: string) => {
+  const updated = items.filter((i) => i._id !== id);
+
+  setItems(updated);
+  localStorage.setItem("cart", JSON.stringify(updated));
+};
+
+
+const placeOrder = async () => {
+  try {
+    const payload = {
+      tableId,
+      items: items.map((i) => ({
+        dishId: i._id,
+        name: i.name,
+        price: i.price,
+        qty: i.qty,
+      })),
+    };
+
+    const res: any = await customerAPI(
+      "POST",
+      CUSTOMER_PATH.PlaceOrder,
+      payload
+    );
+
+    const orderId = res?.data?._id;
+
+    localStorage.removeItem("cart");
+
+    nav(`/order-success/${orderId}?tableId=${tableId}`);
+
+  } catch (err) {
+    console.error(err);
+    alert("Failed to place order");
+  }
+};
   return (
     <div
       className="min-h-screen"
@@ -39,12 +95,12 @@ export default function Cart() {
         background: `linear-gradient(180deg, ${colors.neutral?.[50] ?? "#F9FAFB"} 0%, ${colors.neutral?.[100] ?? "#F3F4F6"} 100%)`,
       }}
     >
-      <div className="mx-auto w-full max-w-3xl px-4 py-5">
+      <div className="w-full px-4 py-5 pb-32">
         {/* Header */}
         <div className="flex items-center justify-between">
           <button
             onClick={() => nav(-1)}
-            className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold"
+            className="flex items-center gap-2 rounded-3xl px-3 py-2 text-sm font-bold"
             style={{ backgroundColor: colors.white ?? "#fff", border: `1px solid ${colors.neutral?.[200] ?? "#E5E7EB"}`, color: colors.neutral?.[900] ?? "#111827" }}
           >
             <FiArrowLeft />
@@ -52,7 +108,7 @@ export default function Cart() {
           </button>
 
           <div
-            className="rounded-xl px-3 py-2 text-xs font-bold"
+            className="rounded-3xl px-3 py-2 text-xs font-bold"
             style={{ backgroundColor: colors.neutral?.[900] ?? "#111827", color: colors.white ?? "#fff" }}
           >
             Table #{tableId}
@@ -68,54 +124,99 @@ export default function Cart() {
             Your Cart
           </h1>
 
-          <div className="mt-4 space-y-3">
+          <div className="mt-4 space-y-1">
             {items.map((i) => (
-              <div
-                key={i.id}
-                className="flex items-center justify-between gap-3 rounded-2xl border p-4"
-                style={{ borderColor: colors.neutral?.[200] ?? "#E5E7EB", backgroundColor: colors.neutral?.[50] ?? "#F9FAFB" }}
-              >
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-extrabold" style={{ color: colors.neutral?.[900] ?? "#111827" }}>
-                    {i.name}
-                  </p>
-                  <p className="mt-1 text-xs font-semibold" style={{ color: colors.neutral?.[600] ?? "#4B5563" }}>
-                    ₹{i.price} each
-                  </p>
-                </div>
+  <div
+    key={i._id}
+    className="flex items-center gap-4 rounded-3xl p-4 shadow-sm"
+    style={{
+      backgroundColor: colors.card,
+      border: `1px solid ${colors.border}`,
+    }}
+  >
+    {/* Dish Image */}
+    <img
+  src={
+    i.image
+      ? `${FILE_BASE_URL}${i.image}`
+      : "/foodimage.jpg"
+  }
+  alt={i.name}
+  className="w-16 h-16 rounded-full object-cover"
+/>
 
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => dec(i.id)}
-                    className="flex h-9 w-9 items-center justify-center rounded-xl"
-                    style={{ backgroundColor: colors.white ?? "#fff", border: `1px solid ${colors.neutral?.[200] ?? "#E5E7EB"}`, color: colors.neutral?.[900] ?? "#111827" }}
-                  >
-                    <FiMinus />
-                  </button>
+    {/* Dish Info */}
+    <div className="flex-1">
+      <p
+        className="font-bold text-sm"
+        style={{ color: colors.textPrimary }}
+      >
+        {i.name}
+      </p>
 
-                  <span className="w-6 text-center text-sm font-extrabold" style={{ color: colors.neutral?.[900] ?? "#111827" }}>
-                    {i.qty}
-                  </span>
+      <p
+        className="text-sm mt-1"
+        style={{ color: colors.textSecondary }}
+      >
+        ₹{i.price}
+      </p>
 
-                  <button
-                    onClick={() => inc(i.id)}
-                    className="flex h-9 w-9 items-center justify-center rounded-xl"
-                    style={{ backgroundColor: colors.primary ?? "#16A34A", color: colors.white ?? "#fff" }}
-                  >
-                    <FiPlus />
-                  </button>
+      {/* <button
+        onClick={() => remove(i._id)}
+        className="text-xs mt-1"
+        style={{ color: colors.primary }}
+      >
+        Remove
+      </button> */}
+    </div>
 
-                  <button
-                    onClick={() => remove(i.id)}
-                    className="ml-2 flex h-9 w-9 items-center justify-center rounded-xl"
-                    style={{ backgroundColor: colors.neutral?.[200] ?? "#E5E7EB", color: colors.neutral?.[900] ?? "#111827" }}
-                    title="Remove"
-                  >
-                    <FiTrash2 />
-                  </button>
-                </div>
-              </div>
-            ))}
+    {/* Quantity Controls */}
+    {/* Quantity Controls */}
+<div className="flex flex-col items-center gap-2">
+
+  <div className="flex items-center gap-2">
+    <button
+      onClick={() => dec(i._id)}
+      className="w-9 h-9 flex items-center justify-center rounded-full"
+      style={{
+        backgroundColor: colors.primary,
+        color: colors.white,
+      }}
+    >
+      <FiMinus />
+    </button>
+
+    <span
+      className="w-8 text-center font-bold"
+      style={{ color: colors.textPrimary }}
+    >
+      {i.qty}
+    </span>
+
+    <button
+      onClick={() => inc(i._id)}
+      className="w-9 h-9 flex items-center justify-center rounded-full"
+      style={{
+        backgroundColor: colors.primary,
+        color: colors.white,
+      }}
+    >
+      <FiPlus />
+    </button>
+  </div>
+
+  {/* Remove under quantity */}
+  <button
+    onClick={() => remove(i._id)}
+    className="text-xs"
+    style={{ color: colors.primary }}
+  >
+    Remove
+  </button>
+
+</div>
+  </div>
+))}
 
             {items.length === 0 && (
               <div className="rounded-2xl border p-6 text-center" style={{ borderColor: colors.neutral?.[200] ?? "#E5E7EB" }}>
@@ -123,7 +224,7 @@ export default function Cart() {
                   Your cart is empty.
                 </p>
                 <button
-                  onClick={() => nav(`/menu?table=${tableId}`)}
+                  onClick={() => nav(`/menu?tableId=${tableId}`)}
                   className="mt-4 rounded-2xl px-5 py-3 text-sm font-bold"
                   style={{ backgroundColor: colors.primary ?? "#16A34A", color: colors.white ?? "#fff" }}
                 >
@@ -134,34 +235,43 @@ export default function Cart() {
           </div>
 
           {/* Summary */}
-          <div className="mt-6 rounded-2xl border p-4" style={{ borderColor: colors.neutral?.[200] ?? "#E5E7EB" }}>
-            <div className="flex items-center justify-between text-sm font-semibold" style={{ color: colors.neutral?.[700] ?? "#374151" }}>
-              <span>Subtotal</span>
-              <span>₹{subtotal}</span>
-            </div>
-            <div className="mt-2 flex items-center justify-between text-sm font-semibold" style={{ color: colors.neutral?.[700] ?? "#374151" }}>
-              <span>GST (5%)</span>
-              <span>₹{gst}</span>
-            </div>
-            <div className="mt-3 flex items-center justify-between text-base font-extrabold" style={{ color: colors.neutral?.[900] ?? "#111827" }}>
-              <span>Total</span>
-              <span>₹{total}</span>
-            </div>
-          </div>
+          <div
+  className="mt-6 rounded-2xl p-4"
+  style={{
+    backgroundColor: colors.card,
+    border: `1px solid ${colors.border}`,
+  }}
+>
+  <div className="flex justify-between text-sm">
+    <span style={{ color: colors.textSecondary }}>Subtotal</span>
+    <span>₹{subtotal}</span>
+  </div>
 
+  <div className="flex justify-between text-sm mt-2">
+    <span style={{ color: colors.textSecondary }}>GST (5%)</span>
+    <span>₹{gst}</span>
+  </div>
+
+  <div className="flex justify-between font-bold text-lg mt-3">
+    <span>Total</span>
+    <span>₹{total}</span>
+  </div>
+</div>
           {/* Place order */}
-          <button
-            onClick={() => nav(`/order-success/ORD-${Date.now()}?table=${tableId}`)}
-            disabled={items.length === 0}
-            className="mt-5 w-full rounded-2xl px-5 py-4 text-sm font-extrabold transition"
-            style={{
-              backgroundColor: items.length === 0 ? (colors.neutral?.[300] ?? "#D1D5DB") : (colors.primary ?? "#16A34A"),
-              color: colors.white ?? "#fff",
-              cursor: items.length === 0 ? "not-allowed" : "pointer",
-            }}
-          >
-            Place Order
-          </button>
+          <div className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t">
+  <button
+    onClick={placeOrder}
+    disabled={items.length === 0}
+    className="w-full py-4 rounded-2xl font-bold text-lg"
+    style={{
+      backgroundColor:
+        items.length === 0 ? colors.neutral[300] : colors.primary,
+      color: colors.white,
+    }}
+  >
+    Place Order • ₹{total}
+  </button>
+</div>
         </div>
       </div>
     </div>

@@ -66,11 +66,13 @@ export const CUSTOMER_PATH = {
 
   /* ---------- ORDERS ---------- */
   ActiveOrder: (tableId: string) => `/orders/active/${tableId}`,
-  PlaceOrder: "/orders",
+  PlaceOrder: "/orders/place",
+  // CreateOrder: "/orders/create",
   GetOrderById: (id: string) => `/orders/${id}`,
 
   /* ---------- TABLES ---------- */
   GetTables: "/tables",
+  
 } as const;
 
 /* =========================================

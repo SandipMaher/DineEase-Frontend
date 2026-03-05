@@ -3,10 +3,8 @@
 import React, { useMemo, useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { FiSearch, FiShoppingCart } from "react-icons/fi";
-import customerAPI, {
-  CUSTOMER_PATH,
-  FILE_BASE_URL,
-} from "../common/api"; // ✅ use customer API
+import customerAPI, { CUSTOMER_PATH, FILE_BASE_URL } from "../common/API.ts"; // ✅ use customer API
+import { colors } from "../common/Colors";
 
 type Dish = {
   _id: string;
@@ -24,7 +22,7 @@ type Dish = {
 export default function Menu() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const tableId = params.get("table") || "05";
+  const tableId = params.get("tableId");
 
   const [dishes, setDishes] = useState<Dish[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
@@ -33,20 +31,54 @@ export default function Menu() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [query, setQuery] = useState("");
 
+  const [cartCount, setCartCount] = useState(0);
+
+  const addToCart = (dish: Dish) => {
+    const existingCart = JSON.parse(localStorage.getItem("cart") || "[]");
+
+    const itemIndex = existingCart.findIndex(
+      (item: any) => item._id === dish._id,
+    );
+
+    if (itemIndex > -1) {
+      existingCart[itemIndex].qty += 1;
+    } else {
+      existingCart.push({
+        _id: dish._id,
+        name: dish.name,
+        price: dish.price,
+        image: dish.image,
+        qty: 1,
+      });
+    }
+
+    localStorage.setItem("cart", JSON.stringify(existingCart));
+
+    updateCartCount(); // ✅ update UI counter
+  };
+
+  const updateCartCount = () => {
+    const cart = JSON.parse(localStorage.getItem("cart") || "[]");
+
+    // count unique items only
+    setCartCount(cart.length);
+  };
+
+  useEffect(() => {
+    updateCartCount();
+  }, []);
+
   /* ================= FETCH MENU ================= */
   useEffect(() => {
     const fetchMenu = async () => {
       try {
         setLoading(true);
 
-        const dishRes: any = await customerAPI(
-          "GET",
-          CUSTOMER_PATH.GetDishes
-        );
+        const dishRes: any = await customerAPI("GET", CUSTOMER_PATH.GetDishes);
 
         const categoryRes: any = await customerAPI(
           "GET",
-          CUSTOMER_PATH.GetCategories
+          CUSTOMER_PATH.GetCategories,
         );
 
         // If backend returns { data: [...] }
@@ -55,10 +87,7 @@ export default function Menu() {
 
         setDishes(dishData);
 
-        setCategories([
-          "All",
-          ...categoryData.map((c: any) => c.name),
-        ]);
+        setCategories(["All", ...categoryData.map((c: any) => c.name)]);
       } catch (error) {
         console.error("Failed to fetch menu", error);
       } finally {
@@ -91,9 +120,16 @@ export default function Menu() {
 
   /* ================= UI ================= */
   return (
-    <div className="min-h-screen bg-gray-100 pb-24">
+    <div
+      className="min-h-screen pb-24"
+      style={{ backgroundColor: colors.background }}
+    >
       {/* HEADER */}
-      <div className="sticky top-0 bg-white px-4 pt-6 pb-4 shadow-sm z-20">
+      <div
+        className="sticky top-0 px-4 pt-6 pb-4 z-20"
+        style={{ backgroundColor: colors.white }}
+      >
+        {" "}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-full bg-yellow-500 flex items-center justify-center text-white font-bold">
@@ -102,11 +138,16 @@ export default function Menu() {
             <h1 className="text-lg font-bold">The Golden Grill</h1>
           </div>
 
-          <div className="bg-green-600 text-white px-4 py-1 rounded-xl font-semibold shadow">
+          <div
+            className="px-4 py-1 rounded-xl font-semibold shadow"
+            style={{
+              backgroundColor: colors.primary,
+              color: colors.white,
+            }}
+          >
             Table {tableId}
           </div>
         </div>
-
         {/* SEARCH */}
         <div className="mt-4 flex items-center bg-gray-100 rounded-full px-4 py-2">
           <FiSearch className="text-gray-500" />
@@ -117,7 +158,6 @@ export default function Menu() {
             className="bg-transparent w-full ml-2 outline-none text-sm"
           />
         </div>
-
         {/* CATEGORIES */}
         <div className="mt-4 flex gap-2 overflow-x-auto">
           {categories.map((cat) => {
@@ -126,11 +166,12 @@ export default function Menu() {
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold transition ${
-                  active
-                    ? "bg-green-600 text-white"
-                    : "bg-white border text-gray-700"
-                }`}
+                className="whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold transition border"
+                style={{
+                  backgroundColor: active ? colors.primary : colors.white,
+                  color: active ? colors.white : colors.neutral[700],
+                  borderColor: active ? colors.primary : colors.border,
+                }}
               >
                 {cat}
               </button>
@@ -142,16 +183,18 @@ export default function Menu() {
       {/* DISH LIST */}
       <div className="px-4 mt-4 space-y-4">
         {loading && (
-          <div className="text-center text-gray-500 mt-10">
-            Loading menu...
-          </div>
+          <div className="text-center text-gray-500 mt-10">Loading menu...</div>
         )}
 
         {!loading &&
           filtered.map((dish) => (
             <div
               key={dish._id}
-              className="bg-white rounded-2xl shadow p-3 flex gap-3"
+              className="p-3 flex gap-3"
+              style={{
+                backgroundColor: colors.card,
+                boxShadow: colors.shadow,
+              }}
             >
               <img
                 src={
@@ -160,17 +203,13 @@ export default function Menu() {
                     : "/foodimage.jpg"
                 }
                 alt={dish.name}
-                className="w-24 h-24 rounded-xl object-cover"
+                className="w-20 h-20 rounded-full object-cover border shadow-sm"
               />
 
               <div className="flex-1 flex flex-col justify-between">
                 <div>
-                  <h3 className="font-bold text-base">
-                    {dish.name}
-                  </h3>
-                  <p className="text-sm text-gray-500 mt-1">
-                    ₹{dish.price}
-                  </p>
+                  <h3 className="font-bold text-base">{dish.name}</h3>
+                  <p className="text-sm text-gray-500 mt-1">₹{dish.price}</p>
                   <p className="text-xs text-gray-400 mt-1">
                     {dish.description}
                   </p>
@@ -178,17 +217,27 @@ export default function Menu() {
 
                 <div className="flex gap-2 mt-3">
                   <button
-                    onClick={() =>
-                      navigate(
-                        `/ar/${dish._id}?table=${tableId}`
-                      )
-                    }
-                    className="flex-1 bg-green-600 text-white text-sm py-2 rounded-xl font-semibold"
+                    onClick={() => navigate(`/ar/${dish._id}?tableId=${tableId}`)}
+                    className="flex-1 text-sm py-2 rounded-xl font-semibold"
+                    style={{
+                      backgroundColor: colors.primary,
+                      color: colors.white,
+                    }}
                   >
                     View in AR
                   </button>
 
-                  <button className="flex-1 bg-gray-200 text-gray-800 text-sm py-2 rounded-xl font-semibold">
+                  <button
+                    onClick={() => addToCart(dish)}
+                    className="flex-1 text-sm py-2 rounded-xl font-semibold 
+  hover:bg-gray-300 hover:shadow-md 
+  active:scale-95 active:translate-y-[1px] active:shadow-inner
+  transition-all duration-150"
+                    style={{
+                      backgroundColor: colors.neutral[200],
+                      color: colors.textPrimary,
+                    }}
+                  >
                     Add to Cart
                   </button>
                 </div>
@@ -204,14 +253,24 @@ export default function Menu() {
       </div>
 
       {/* FLOATING CART */}
-      <button
-        onClick={() =>
-          navigate(`/cart?table=${tableId}`)
-        }
-        className="fixed bottom-6 right-6 bg-green-600 text-white p-4 rounded-full shadow-lg"
-      >
-        <FiShoppingCart size={22} />
-      </button>
+      <div className="fixed bottom-6 right-6 z-50">
+        <button
+          onClick={() => navigate(`/cart?tableId=${tableId}`)}
+          className="relative text-white w-14 h-14 flex items-center justify-center rounded-full shadow-xl"
+          style={{
+            backgroundColor: colors.primary,
+            color: colors.white,
+          }}
+        >
+          <FiShoppingCart size={24} />
+
+          {cartCount > 0 && (
+            <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs w-5 h-5 flex items-center justify-center rounded-full font-bold">
+              {cartCount}
+            </span>
+          )}
+        </button>
+      </div>
     </div>
   );
 }
