@@ -9,7 +9,7 @@ type OrderStatus = "pending" | "active" | "paid" | "rejected" | "cancelled";
 
 export default function OrderWaiting() {
   const nav = useNavigate();
-  const { id } = useParams(); // /order-waiting/:id
+  const { orderId } = useParams(); // ✅ matches App.tsx
   const [params] = useSearchParams();
   const tableId = params.get("tableId");
 
@@ -19,7 +19,7 @@ export default function OrderWaiting() {
   const stopRef = useRef(false);
 
   useEffect(() => {
-    if (!id) return;
+    if (!orderId) return;
 
     stopRef.current = false;
 
@@ -27,27 +27,33 @@ export default function OrderWaiting() {
       if (stopRef.current) return;
 
       try {
-        const res: any = await customerAPI("GET", CUSTOMER_PATH.GetPublicOrderStatus(id));
-        const order = res?.data || res;
+        const res: any = await customerAPI(
+          "GET",
+          CUSTOMER_PATH.GetPublicOrderStatus(orderId)
+        );
 
+        const order = res?.data || res;
         const s: OrderStatus = order?.status || "pending";
+
         setStatus(s);
         setRejectReason(order?.rejectReason || "");
 
-        // ✅ admin approved -> go success page
+        console.log("Polling order status:", s);
+
         if (s === "active" || s === "paid") {
           stopRef.current = true;
-          nav(`/order-success/${id}?tableId=${tableId ?? ""}`, { replace: true });
+          nav(`/order-success/${orderId}?tableId=${tableId ?? ""}`, {
+            replace: true,
+          });
           return;
         }
 
-        // ❌ rejected -> stay here and show reason
         if (s === "rejected" || s === "cancelled") {
           stopRef.current = true;
           return;
         }
       } catch (e) {
-        // optional: ignore / show message
+        console.log("Polling failed:", e);
       }
 
       setTimeout(poll, 2500);
@@ -58,7 +64,7 @@ export default function OrderWaiting() {
     return () => {
       stopRef.current = true;
     };
-  }, [id, nav, tableId]);
+  }, [orderId, nav, tableId]);
 
   return (
     <div
@@ -72,7 +78,10 @@ export default function OrderWaiting() {
         {status === "pending" && (
           <>
             <div className="text-3xl">⏳</div>
-            <h1 className="text-xl font-extrabold mt-3" style={{ color: colors.textPrimary }}>
+            <h1
+              className="text-xl font-extrabold mt-3"
+              style={{ color: colors.textPrimary }}
+            >
               Placing Order...
             </h1>
             <p className="text-sm mt-2" style={{ color: colors.textMuted }}>
@@ -84,7 +93,10 @@ export default function OrderWaiting() {
         {(status === "rejected" || status === "cancelled") && (
           <>
             <div className="text-3xl">❌</div>
-            <h1 className="text-xl font-extrabold mt-3" style={{ color: colors.textPrimary }}>
+            <h1
+              className="text-xl font-extrabold mt-3"
+              style={{ color: colors.textPrimary }}
+            >
               Order Rejected
             </h1>
             <p className="text-sm mt-2" style={{ color: colors.textMuted }}>
