@@ -119,28 +119,40 @@ useEffect(() => {
   fetchTable();
 }, [tableId]);
 
-  return (
-    <div
-      className="min-h-screen"
-      style={{
-        background: `linear-gradient(180deg, ${colors.neutral?.[50] ?? "#F9FAFB"} 0%, ${colors.neutral?.[100] ?? "#F3F4F6"} 100%)`,
-      }}
-    >
-      <div className="w-full px-4 py-5 pb-32">
+
+
+/* ================= UI ================= */
+return (
+  <div
+    className="min-h-screen"
+    style={{
+      background: `linear-gradient(180deg, ${colors.neutral?.[50] ?? "#F9FAFB"} 0%, ${colors.neutral?.[100] ?? "#F3F4F6"} 100%)`,
+    }}
+  >
+    <div className="w-full px-4 py-5 pb-32">
+      {/* Center the content on larger screens */}
+      <div className="max-w-md mx-auto">
         {/* Header */}
         <div className="flex items-center justify-between">
           <button
             onClick={() => nav(`/menu?tableId=${tableId}`)}
-            className="flex items-center gap-2 rounded-3xl px-3 py-2 text-sm font-bold"
-            style={{ backgroundColor: colors.white ?? "#fff", border: `1px solid ${colors.neutral?.[200] ?? "#E5E7EB"}`, color: colors.neutral?.[900] ?? "#111827" }}
+            className="flex items-center gap-2 rounded-3xl px-4 py-2.5 text-sm font-bold transition-all active:scale-95"
+            style={{ 
+              backgroundColor: colors.white ?? "#fff", 
+              border: `1px solid ${colors.neutral?.[200] ?? "#E5E7EB"}`, 
+              color: colors.neutral?.[900] ?? "#111827" 
+            }}
           >
             <FiArrowLeft />
             Back
           </button>
 
           <div
-            className="rounded-3xl px-3 py-2 text-xs font-bold"
-            style={{ backgroundColor: colors.neutral?.[900] ?? "#111827", color: colors.white ?? "#fff" }}
+            className="rounded-3xl px-4 py-2.5 text-xs font-bold shadow-sm"
+            style={{ 
+              backgroundColor: colors.neutral?.[900] ?? "#111827", 
+              color: colors.white ?? "#fff" 
+            }}
           >
             Table #{tableNumber || "..."}
           </div>
@@ -149,114 +161,112 @@ useEffect(() => {
         {/* Card */}
         <div
           className="mt-5 rounded-3xl border p-5 shadow-sm"
-          style={{ backgroundColor: colors.white ?? "#fff", borderColor: colors.neutral?.[200] ?? "#E5E7EB" }}
+          style={{ 
+            backgroundColor: colors.white ?? "#fff", 
+            borderColor: colors.neutral?.[200] ?? "#E5E7EB" 
+          }}
         >
           <h1 className="text-xl font-extrabold" style={{ color: colors.neutral?.[900] ?? "#111827" }}>
             Your Cart
           </h1>
 
-          <div className="mt-4 space-y-1">
+          {/* Cart Items */}
+          <div className="mt-4 space-y-3">
             {items.map((i) => (
-  <div
-    key={i._id}
-    className="flex items-center gap-4 rounded-3xl p-4 shadow-sm"
-    style={{
-      backgroundColor: colors.card,
-      border: `1px solid ${colors.border}`,
-    }}
-  >
-    {/* Dish Image */}
-    <img
-  src={
-    i.image
-      ? `${FILE_BASE_URL}${i.image}`
-      : "/foodimage.jpg"
-  }
-  alt={i.name}
-  className="w-16 h-16 rounded-full object-cover"
-/>
+              <div
+                key={i._id}
+                className="flex items-center gap-4 rounded-2xl p-4 shadow-sm"
+                style={{
+                  backgroundColor: colors.card,
+                  border: `1px solid ${colors.border}`,
+                }}
+              >
+                {/* Dish Image */}
+                <img
+                  src={
+                    i.image
+                      ? `${FILE_BASE_URL}${i.image}`
+                      : "/foodimage.jpg"
+                  }
+                  alt={i.name}
+                  className="w-16 h-16 rounded-2xl object-cover shadow-sm"
+                />
 
-    {/* Dish Info */}
-    <div className="flex-1">
-      <p
-        className="font-bold text-sm"
-        style={{ color: colors.textPrimary }}
-      >
-        {i.name}
-      </p>
+                {/* Dish Info */}
+                <div className="flex-1 min-w-0">
+                  <p
+                    className="font-bold text-base truncate"
+                    style={{ color: colors.textPrimary }}
+                  >
+                    {i.name}
+                  </p>
 
-      <p
-        className="text-sm mt-1"
-        style={{ color: colors.textSecondary }}
-      >
-        ₹{i.price}
-      </p>
+                  <p
+                    className="text-sm mt-1 font-semibold"
+                    style={{ color: colors.textPrimary }}
+                  >
+                    ₹{i.price}
+                  </p>
+                </div>
 
-      {/* <button
-        onClick={() => remove(i._id)}
-        className="text-xs mt-1"
-        style={{ color: colors.primary }}
-      >
-        Remove
-      </button> */}
-    </div>
+                {/* Quantity Controls */}
+                <div className="flex flex-col items-center gap-2">
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => dec(i._id)}
+                      className="w-9 h-9 flex items-center justify-center rounded-full transition-all active:scale-90 hover:opacity-90"
+                      style={{
+                        backgroundColor: colors.primary,
+                        color: colors.white,
+                      }}
+                    >
+                      <FiMinus size={16} />
+                    </button>
 
-    {/* Quantity Controls */}
-    {/* Quantity Controls */}
-<div className="flex flex-col items-center gap-2">
+                    <span
+                      className="w-8 text-center font-bold text-base"
+                      style={{ color: colors.textPrimary }}
+                    >
+                      {i.qty}
+                    </span>
 
-  <div className="flex items-center gap-2">
-    <button
-      onClick={() => dec(i._id)}
-      className="w-9 h-9 flex items-center justify-center rounded-full"
-      style={{
-        backgroundColor: colors.primary,
-        color: colors.white,
-      }}
-    >
-      <FiMinus />
-    </button>
+                    <button
+                      onClick={() => inc(i._id)}
+                      className="w-9 h-9 flex items-center justify-center rounded-full transition-all active:scale-90 hover:opacity-90"
+                      style={{
+                        backgroundColor: colors.primary,
+                        color: colors.white,
+                      }}
+                    >
+                      <FiPlus size={16} />
+                    </button>
+                  </div>
 
-    <span
-      className="w-8 text-center font-bold"
-      style={{ color: colors.textPrimary }}
-    >
-      {i.qty}
-    </span>
+                  {/* Remove under quantity */}
+                  <button
+                    onClick={() => remove(i._id)}
+                    className="text-xs font-semibold hover:underline transition-all active:scale-95"
+                    style={{ color: colors.danger ?? "#EF4444" }}
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+            ))}
 
-    <button
-      onClick={() => inc(i._id)}
-      className="w-9 h-9 flex items-center justify-center rounded-full"
-      style={{
-        backgroundColor: colors.primary,
-        color: colors.white,
-      }}
-    >
-      <FiPlus />
-    </button>
-  </div>
-
-  {/* Remove under quantity */}
-  <button
-    onClick={() => remove(i._id)}
-    className="text-xs"
-    style={{ color: colors.primary }}
-  >
-    Remove
-  </button>
-
-</div>
-  </div>
-))}
-
+            {/* Empty Cart State */}
             {items.length === 0 && (
-              <div className="rounded-2xl border p-6 text-center" style={{ borderColor: colors.neutral?.[200] ?? "#E5E7EB" }}>
+              <div className="rounded-2xl border p-8 text-center" style={{ borderColor: colors.neutral?.[200] ?? "#E5E7EB" }}>
+                <div className="text-6xl mb-4">🛒</div>
                 <p className="text-sm font-semibold" style={{ color: colors.neutral?.[700] ?? "#374151" }}>
-                  Your cart is empty.
+                  Your cart is empty
+                </p>
+                <p className="text-xs mt-1" style={{ color: colors.neutral?.[500] ?? "#6B7280" }}>
+                  Add delicious items from our menu
                 </p>
                 <button
                   onClick={() => nav(`/menu?tableId=${tableId}`)}
-                  className="mt-4 rounded-2xl px-5 py-3 text-sm font-bold"
+                  className="mt-6 rounded-2xl px-6 py-3 text-sm font-bold transition-all active:scale-95 hover:opacity-90"
                   style={{ backgroundColor: colors.primary ?? "#16A34A", color: colors.white ?? "#fff" }}
                 >
                   Browse Menu
@@ -265,46 +275,56 @@ useEffect(() => {
             )}
           </div>
 
-          {/* Summary */}
-          <div
-  className="mt-6 rounded-2xl p-4"
-  style={{
-    backgroundColor: colors.card,
-    border: `1px solid ${colors.border}`,
-  }}
->
-  <div className="flex justify-between text-sm">
-    <span style={{ color: colors.textSecondary }}>Subtotal</span>
-    <span>₹{subtotal}</span>
-  </div>
+          {/* Summary Card */}
+          {items.length > 0 && (
+            <div
+              className="mt-6 rounded-2xl p-5 shadow-sm"
+              style={{
+                backgroundColor: colors.card,
+                border: `1px solid ${colors.border}`,
+              }}
+            >
+              <h2 className="text-base font-bold mb-3" style={{ color: colors.textPrimary }}>Bill Details</h2>
+              
+              <div className="flex justify-between text-sm">
+                <span style={{ color: colors.textSecondary }}>Subtotal ({items.reduce((acc, i) => acc + i.qty, 0)} items)</span>
+                <span className="font-semibold" style={{ color: colors.textPrimary }}>₹{subtotal}</span>
+              </div>
 
-  <div className="flex justify-between text-sm mt-2">
-    <span style={{ color: colors.textSecondary }}>GST (5%)</span>
-    <span>₹{gst}</span>
-  </div>
+              <div className="flex justify-between text-sm mt-2">
+                <span style={{ color: colors.textSecondary }}>GST (5%)</span>
+                <span className="font-semibold" style={{ color: colors.textPrimary }}>₹{gst}</span>
+              </div>
 
-  <div className="flex justify-between font-bold text-lg mt-3">
-    <span>Total</span>
-    <span>₹{total}</span>
-  </div>
-</div>
-          {/* Place order */}
-          <div className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t">
-  <button
-    onClick={placeOrder}
-    disabled={items.length === 0}
-    className="w-full py-4 rounded-2xl font-bold text-lg"
-    style={{
-      backgroundColor:
-        items.length === 0 ? colors.neutral[300] : colors.primary,
-      color: colors.white,
-    }}
-  >
-    Place Order • ₹{total}
-  </button>
-</div>
+              <div className="h-px my-3" style={{ backgroundColor: colors.border }}></div>
+
+              <div className="flex justify-between font-bold text-lg">
+                <span style={{ color: colors.textPrimary }}>Total</span>
+                <span style={{ color: colors.textPrimary }}>₹{total}</span>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
-  );
+
+    {/* Place Order Button - Fixed at Bottom */}
+    {items.length > 0 && (
+      <div className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t shadow-lg" style={{ borderColor: colors.border }}>
+        <div className="max-w-md mx-auto">
+          <button
+            onClick={placeOrder}
+            className="w-full py-4 rounded-2xl font-bold text-lg transition-all active:scale-[0.98] hover:opacity-90 shadow-lg"
+            style={{
+              backgroundColor: colors.primary,
+              color: colors.white,
+            }}
+          >
+            Place Order • ₹{total}
+          </button>
+        </div>
+      </div>
+    )}
+  </div>
+);
 }

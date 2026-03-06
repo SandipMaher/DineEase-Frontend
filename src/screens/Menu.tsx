@@ -128,34 +128,33 @@ export default function Menu() {
   // }, [tableId]);
 
   useEffect(() => {
-  if (!tableId) return;
+    if (!tableId) return;
 
-  const fetchMenu = async () => {
-    try {
-      setLoading(true);
+    const fetchMenu = async () => {
+      try {
+        setLoading(true);
 
-      const res: any = await customerAPI(
-        "GET",
-        CUSTOMER_PATH.GetPublicMenu(tableId)
-      );
+        const res: any = await customerAPI(
+          "GET",
+          CUSTOMER_PATH.GetPublicMenu(tableId),
+        );
 
-      const data = res.data || res;
+        const data = res.data || res;
 
-      setRestaurantName(data.restaurantName);
-      setTableNumber(data.tableNumber);
+        setRestaurantName(data.restaurantName);
+        setTableNumber(data.tableNumber);
 
-      setDishes(data.dishes);
-      setCategories(["All", ...data.categories.map((c:any) => c.name)]);
+        setDishes(data.dishes);
+        setCategories(["All", ...data.categories.map((c: any) => c.name)]);
+      } catch (err) {
+        console.error("Menu load failed", err);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-    } catch (err) {
-      console.error("Menu load failed", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  fetchMenu();
-}, [tableId]);
+    fetchMenu();
+  }, [tableId]);
   /* ================= FILTER ================= */
   const filtered = useMemo(() => {
     return dishes.filter((d) => {
@@ -175,6 +174,7 @@ export default function Menu() {
       return categoryMatch && searchMatch && d.isAvailable;
     });
   }, [selectedCategory, query, dishes]);
+  
 
   /* ================= UI ================= */
   return (
@@ -187,138 +187,150 @@ export default function Menu() {
         className="sticky top-0 px-4 pt-6 pb-4 z-20"
         style={{ backgroundColor: colors.white }}
       >
-        {" "}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-full bg-yellow-500 flex items-center justify-center text-white font-bold">
-              🍽
+        <div className="max-w-md mx-auto">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-full bg-yellow-500 flex items-center justify-center text-white font-bold">
+                🍽
+              </div>
+              <h1 className="text-lg font-bold">
+                {restaurantName || "Restaurant"}
+              </h1>
             </div>
-            <h1 className="text-lg font-bold">
-              {restaurantName || "Restaurant"}
-            </h1>
+
+            <div
+              className="px-4 py-1 rounded-xl font-semibold shadow"
+              style={{
+                backgroundColor: colors.primary,
+                color: colors.white,
+              }}
+            >
+              Table {tableNumber || "..."}
+            </div>
           </div>
 
-          <div
-            className="px-4 py-1 rounded-xl font-semibold shadow"
-            style={{
-              backgroundColor: colors.primary,
-              color: colors.white,
-            }}
-          >
-            Table {tableNumber || "..."}
+          {/* SEARCH */}
+          <div className="mt-4 flex items-center bg-gray-100 rounded-full px-4 py-2">
+            <FiSearch className="text-gray-500" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search dishes..."
+              className="bg-transparent w-full ml-2 outline-none text-sm"
+            />
           </div>
-        </div>
-        {/* SEARCH */}
-        <div className="mt-4 flex items-center bg-gray-100 rounded-full px-4 py-2">
-          <FiSearch className="text-gray-500" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search dishes..."
-            className="bg-transparent w-full ml-2 outline-none text-sm"
-          />
-        </div>
-        {/* CATEGORIES */}
-        <div className="mt-4 flex gap-2 overflow-x-auto">
-          {categories.map((cat) => {
-            const active = cat === selectedCategory;
-            return (
-              <button
-                key={cat}
-                onClick={() => setSelectedCategory(cat)}
-                className="whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold transition border"
-                style={{
-                  backgroundColor: active ? colors.primary : colors.white,
-                  color: active ? colors.white : colors.neutral[700],
-                  borderColor: active ? colors.primary : colors.border,
-                }}
-              >
-                {cat}
-              </button>
-            );
-          })}
+
+          {/* CATEGORIES */}
+          <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+            {categories.map((cat) => {
+              const active = cat === selectedCategory;
+              return (
+                <button
+                  key={cat}
+                  onClick={() => setSelectedCategory(cat)}
+                  className="whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold transition border"
+                  style={{
+                    backgroundColor: active ? colors.primary : colors.white,
+                    color: active ? colors.white : colors.neutral[700],
+                    borderColor: active ? colors.primary : colors.border,
+                  }}
+                >
+                  {cat}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
       {/* DISH LIST */}
-      <div className="px-4 mt-4 space-y-4">
-        {loading && (
-          <div className="text-center text-gray-500 mt-10">Loading menu...</div>
-        )}
+      <div className="px-4 mt-4">
+        <div className="max-w-md mx-auto space-y-4">
+          {loading && (
+            <div className="text-center text-gray-500 mt-10">
+              Loading menu...
+            </div>
+          )}
 
-        {!loading &&
-          filtered.map((dish) => (
-            <div
-              key={dish._id}
-              className="p-3 flex gap-3"
-              style={{
-                backgroundColor: colors.card,
-                boxShadow: colors.shadow,
-              }}
-            >
-              <img
-                src={
-                  dish.image
-                    ? `${FILE_BASE_URL}${dish.image}`
-                    : "/foodimage.jpg"
-                }
-                alt={dish.name}
-                className="w-20 h-20 rounded-full object-cover border shadow-sm"
-              />
+          {!loading &&
+            filtered.map((dish) => (
+              <div
+                key={dish._id}
+                className="p-4 flex gap-4 rounded-2xl"
+                style={{
+                  backgroundColor: colors.card,
+                  boxShadow: colors.shadow,
+                }}
+              >
+                <img
+                  src={
+                    dish.image
+                      ? `${FILE_BASE_URL}${dish.image}`
+                      : "/foodimage.jpg"
+                  }
+                  alt={dish.name}
+                  className="w-24 h-24 rounded-full object-cover border shadow-sm"
+                />
 
-              <div className="flex-1 flex flex-col justify-between">
-                <div>
-                  <h3 className="font-bold text-base">{dish.name}</h3>
-                  <p className="text-sm text-gray-500 mt-1">₹{dish.price}</p>
-                  <p className="text-xs text-gray-400 mt-1">
-                    {dish.description}
-                  </p>
-                </div>
+                <div className="flex-1 flex flex-col justify-between min-w-0">
+                  <div className="flex justify-between items-center gap-2">
+                    <h3 className="font-bold text-base truncate">
+                      {dish.name}
+                    </h3>
+                    <p
+                      className="text- font-semibold whitespace-nowrap"
+                      style={{ color: colors.textPrimary }}
+                    >
+                      ₹{dish.price}
+                    </p>
+                  </div>
 
-                <div className="flex gap-2 mt-3">
-                  <button
-                    onClick={() =>
-                      navigate(`/ar/${dish._id}?tableId=${tableId}`)
-                    }
-                    className="flex-1 text-sm py-2 rounded-xl font-semibold"
-                    style={{
-                      backgroundColor: colors.primary,
-                      color: colors.white,
-                    }}
-                  >
-                    View in AR
-                  </button>
+                  {/* Side-by-side buttons - exactly like your original */}
+                  <div className="flex gap-2 mt-3">
+                    <button
+                      onClick={() =>
+                        navigate(`/ar/${dish._id}?tableId=${tableId}`)
+                      }
+                      className="flex-1 text-sm py-2 rounded-xl font-semibold"
+                      style={{
+                        backgroundColor: colors.primary,
+                        color: colors.white,
+                      }}
+                    >
+                      View in AR
+                    </button>
 
-                  <button
-                    onClick={() => addToCart(dish)}
-                    className="flex-1 text-sm py-2 rounded-xl font-semibold 
-  hover:bg-gray-300 hover:shadow-md 
-  active:scale-95 active:translate-y-[1px] active:shadow-inner
-  transition-all duration-150"
-                    style={{
-                      backgroundColor: colors.neutral[200],
-                      color: colors.textPrimary,
-                    }}
-                  >
-                    Add to Cart
-                  </button>
+                    <button
+                      onClick={() => addToCart(dish)}
+                      className="flex-1 text-sm py-2 rounded-xl font-semibold 
+                      hover:bg-gray-300 hover:shadow-md 
+                      active:scale-95 active:translate-y-[1px] active:shadow-inner
+                      transition-all duration-150"
+                      style={{
+                        backgroundColor: colors.neutral[200],
+                        color: colors.textPrimary,
+                      }}
+                    >
+                      Add to Cart
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            ))}
 
-        {!loading && filtered.length === 0 && (
-          <div className="text-center text-gray-500 mt-10">
-            No dishes found.
-          </div>
-        )}
+          {!loading && filtered.length === 0 && (
+            <div className="text-center text-gray-500 mt-10">
+              No dishes found.
+            </div>
+          )}
+        </div>
       </div>
 
       {/* FLOATING CART */}
       <div className="fixed bottom-6 right-6 z-50">
         <button
           onClick={() => navigate(`/cart?tableId=${tableId}`)}
-          className="relative text-white w-14 h-14 flex items-center justify-center rounded-full shadow-xl"
+          className="relative text-white w-14 h-14 flex items-center justify-center rounded-full shadow-xl transition-all active:scale-90"
           style={{
             backgroundColor: colors.primary,
             color: colors.white,

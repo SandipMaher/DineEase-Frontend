@@ -66,53 +66,122 @@ export default function OrderWaiting() {
     };
   }, [orderId, nav, tableId]);
 
-  return (
-    <div
-      className="min-h-screen flex items-center justify-center px-4"
-      style={{ backgroundColor: colors.background }}
-    >
-      <div
-        className="w-full max-w-md rounded-3xl p-6 text-center"
-        style={{ backgroundColor: colors.white, boxShadow: colors.shadow }}
-      >
-        {status === "pending" && (
-          <>
-            <div className="text-3xl">⏳</div>
-            <h1
-              className="text-xl font-extrabold mt-3"
-              style={{ color: colors.textPrimary }}
-            >
-              Placing Order...
-            </h1>
-            <p className="text-sm mt-2" style={{ color: colors.textMuted }}>
-              Please wait. Restaurant is confirming your order.
-            </p>
-          </>
-        )}
 
-        {(status === "rejected" || status === "cancelled") && (
-          <>
-            <div className="text-3xl">❌</div>
-            <h1
-              className="text-xl font-extrabold mt-3"
-              style={{ color: colors.textPrimary }}
-            >
-              Order Rejected
-            </h1>
-            <p className="text-sm mt-2" style={{ color: colors.textMuted }}>
-              {rejectReason || "Restaurant rejected the order."}
-            </p>
+  
 
-            <button
-              onClick={() => nav(`/menu?tableId=${tableId ?? ""}`)}
-              className="mt-5 w-full h-11 rounded-2xl font-extrabold"
-              style={{ backgroundColor: colors.primary, color: colors.white }}
-            >
-              Back to Menu
-            </button>
-          </>
-        )}
+ return (
+  <div
+    className="min-h-screen"
+    style={{ backgroundColor: colors.background }}
+  >
+    {/* Main content */}
+    <div className="flex min-h-screen items-center justify-center px-4">
+      <div className="w-full max-w-md">
+        <div
+          className="rounded-3xl p-8 text-center shadow-2xl"
+          style={{ backgroundColor: colors.white, boxShadow: colors.shadow }}
+        >
+          {/* PENDING STATE */}
+          {status === "pending" && (
+            <>
+              {/* Animated spinner */}
+              <div className="relative mx-auto w-20 h-20 mb-4">
+                <div className="absolute inset-0 rounded-full border-4" style={{ borderColor: colors.neutral[200] }}></div>
+                <div 
+                  className="absolute inset-0 rounded-full border-4 border-t-transparent animate-spin"
+                  style={{ borderColor: colors.primary }}
+                ></div>
+                <div className="absolute inset-0 flex items-center justify-center text-2xl">
+                  ⏳
+                </div>
+              </div>
+              
+              <h1
+                className="text-2xl font-extrabold mt-2"
+                style={{ color: colors.textPrimary }}
+              >
+                Placing Order
+              </h1>
+              
+              <p className="text-sm mt-3 leading-relaxed" style={{ color: colors.textMuted }}>
+                Please wait while the restaurant confirms your order.
+              </p>
+
+              {/* Progress bar */}
+              <div className="mt-6 h-1.5 w-full rounded-full" style={{ backgroundColor: colors.neutral[200] }}>
+                <div 
+                  className="h-1.5 rounded-full animate-pulse" 
+                  style={{ 
+                    backgroundColor: colors.primary,
+                    width: "60%"
+                  }}
+                ></div>
+              </div>
+              
+              <p className="text-xs mt-4" style={{ color: colors.textMuted }}>
+                This won't take long...
+              </p>
+            </>
+          )}
+
+          {/* REJECTED/CANCELLED STATE */}
+          {(status === "rejected" || status === "cancelled") && (
+            <>
+              <div className="mx-auto w-20 h-20 rounded-full flex items-center justify-center mb-4" style={{ backgroundColor: colors.danger ? `${colors.danger}20` : "#FEE2E2"}}>
+                <span className="text-4xl">❌</span>
+              </div>
+              
+              <h1
+                className="text-2xl font-extrabold"
+                style={{ color: colors.textPrimary }}
+              >
+                Order {status === "rejected" ? "Rejected" : "Cancelled"}
+              </h1>
+              
+              <div 
+                className="mt-4 p-4 rounded-xl"
+                style={{ backgroundColor: colors.danger ? `${colors.danger}10` : "#FEE2E2" }}
+              >
+                <p className="text-sm" style={{ color: colors.danger ?? "#EF4444" }}>
+                  {rejectReason || `Restaurant ${status === "rejected" ? "rejected" : "cancelled"} the order.`}
+                </p>
+              </div>
+
+              <div className="mt-6 space-y-3">
+                <button
+                  onClick={() => nav(`/menu?tableId=${tableId ?? ""}`)}
+                  className="w-full py-4 rounded-2xl font-extrabold transition-all active:scale-[0.98] hover:opacity-90 shadow-lg"
+                  style={{ backgroundColor: colors.primary, color: colors.white }}
+                >
+                  Browse Menu Again
+                </button>
+                
+                <button
+                  onClick={() => nav(`/contact?tableId=${tableId}`)}
+                  className="w-full py-4 rounded-2xl font-extrabold border transition-all active:scale-[0.98] hover:bg-gray-50"
+                  style={{ 
+                    backgroundColor: colors.white, 
+                    color: colors.textPrimary,
+                    borderColor: colors.border
+                  }}
+                >
+                  Contact Restaurant
+                </button>
+              </div>
+
+              <p className="text-xs mt-4" style={{ color: colors.textMuted }}>
+                Need help? The restaurant staff is happy to assist you.
+              </p>
+            </>
+          )}
+        </div>
+
+        {/* Bottom decoration (optional) */}
+        <p className="text-center text-xs mt-4" style={{ color: colors.textMuted }}>
+          Order ID: {orderId?.slice(-8) || "..."}
+        </p>
       </div>
     </div>
-  );
+  </div>
+);
 }

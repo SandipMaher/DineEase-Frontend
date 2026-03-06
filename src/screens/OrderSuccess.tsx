@@ -37,27 +37,33 @@ export default function OrderSuccess() {
   }, [tableId]);
 
   return (
-    <div
-      className="min-h-screen"
-      style={{
-        background: `linear-gradient(180deg, ${colors.neutral[50]} 0%, ${colors.neutral[100]} 100%)`,
-      }}
-    >
-      <div className="flex min-h-screen items-center justify-center px-4 py-10">
+  <div
+    className="min-h-screen"
+    style={{
+      background: `linear-gradient(180deg, ${colors.neutral[50]} 0%, ${colors.neutral[100]} 100%)`,
+    }}
+  >
+    <div className="flex min-h-screen items-center justify-center px-4 py-10">
+      <div className="w-full max-w-md">
         <div
-          className="w-full max-w-md rounded-3xl border p-7 text-center"
+          className="rounded-3xl border p-8 text-center shadow-2xl"
           style={{
             backgroundColor: colors.card,
             borderColor: colors.border,
             boxShadow: colors.shadow,
           }}
         >
-          {/* Success Icon */}
-          <div
-            className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl"
-            style={{ backgroundColor: colors.primary }}
-          >
-            <FiCheckCircle size={28} style={{ color: colors.white }} />
+          {/* Success Icon with animation */}
+          <div className="relative mx-auto mb-2">
+            {/* <div className="absolute inset-0 animate-ping rounded-full" style={{ backgroundColor: colors.primary, opacity: 0.3 }}></div> */}
+            <div className= "absolute" style={{ backgroundColor: colors.primary, opacity: 0.3 }}></div>
+
+            <div
+              className="relative mx-auto flex h-20 w-20 items-center justify-center rounded-2xl shadow-lg"
+              style={{ backgroundColor: colors.primary }}
+            >
+              <FiCheckCircle size={32} style={{ color: colors.white }} />
+            </div>
           </div>
 
           {/* Title */}
@@ -65,46 +71,72 @@ export default function OrderSuccess() {
             className="mt-4 text-2xl font-extrabold"
             style={{ color: colors.textPrimary }}
           >
-            Order Placed Successfully
+            Order Placed Successfully!
           </h1>
 
-          {/* Order Info */}
-          <p
-            className="mt-2 text-sm font-semibold"
-            style={{ color: colors.textSecondary }}
-          >
-            Order ID:{" "}
-            <span style={{ color: colors.textPrimary }}>
-              {orderNumber || "..."}
-            </span>
+          <p className="mt-2 text-sm" style={{ color: colors.textMuted }}>
+            Your order has been received by the restaurant.
           </p>
 
-          <p
-            className="mt-1 text-sm font-semibold"
-            style={{ color: colors.textSecondary }}
+          {/* Order Details Card */}
+          <div 
+            className="mt-6 rounded-xl p-4 text-left"
+            style={{ backgroundColor: colors.neutral[50] }}
           >
-            Table:{" "}
-            <span style={{ color: colors.textPrimary }}>
-              {tableNumber || "..."}
-            </span>
-          </p>
+            {/* Order ID */}
+            <div className="flex justify-between items-center py-2 border-b" style={{ borderColor: colors.border }}>
+              <span className="text-sm font-medium" style={{ color: colors.textMuted }}>Order ID</span>
+              <span className="text-sm font-bold" style={{ color: colors.textPrimary }}>
+                #{orderNumber?.slice(-8) || "..."}
+              </span>
+            </div>
 
-          {/* Button */}
-          <div className="mt-7">
+            {/* Table Number */}
+            <div className="flex justify-between items-center py-2 border-b" style={{ borderColor: colors.border }}>
+              <span className="text-sm font-medium" style={{ color: colors.textMuted }}>Table</span>
+              <span className="text-sm font-bold" style={{ color: colors.textPrimary }}>
+                Table {tableNumber || "..."}
+              </span>
+            </div>
+
+            {/* Status */}
+            <div className="flex justify-between items-center py-2">
+              <span className="text-sm font-medium" style={{ color: colors.textMuted }}>Status</span>
+              <span 
+                className="text-sm font-bold px-3 py-1 rounded-full"
+                style={{ 
+                  backgroundColor: `${colors.primary}20`,
+                  color: colors.primary 
+                }}
+              >
+                Confirmed
+              </span>
+            </div>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="mt-7 space-y-3">
             <button
               onClick={() => nav(`/menu?tableId=${tableId}`)}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold transition"
+              className="flex w-full items-center justify-center gap-2 rounded-2xl py-4 text-sm font-extrabold transition-all active:scale-[0.98] hover:opacity-90 shadow-lg"
               style={{
                 backgroundColor: colors.primary,
                 color: colors.white,
               }}
             >
+              <FiHome size={18} />
               Back to Menu
-              <FiHome />
             </button>
+
           </div>
         </div>
+
+        {/* Bottom Message */}
+        <p className="text-center text-xs mt-4" style={{ color: colors.textMuted }}>
+          Thank you for ordering! We'll notify you when your order is ready.
+        </p>
       </div>
     </div>
-  );
+  </div>
+);
 }
