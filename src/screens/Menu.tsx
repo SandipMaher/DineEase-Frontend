@@ -293,8 +293,8 @@ export default function Menu() {
                       }
                       className="flex-1 text-sm py-2 rounded-xl font-semibold"
                       style={{
-                        backgroundColor: colors.primary,
-                        color: colors.white,
+                        backgroundColor: colors.neutral[200],
+                        color: colors.textPrimary,
                       }}
                     >
                       View in AR
@@ -306,9 +306,9 @@ export default function Menu() {
                       hover:bg-gray-300 hover:shadow-md 
                       active:scale-95 active:translate-y-[1px] active:shadow-inner
                       transition-all duration-150"
-                      style={{
-                        backgroundColor: colors.neutral[200],
-                        color: colors.textPrimary,
+                       style={{
+                        backgroundColor: colors.primary,
+                        color: colors.white,
                       }}
                     >
                       Add to Cart
