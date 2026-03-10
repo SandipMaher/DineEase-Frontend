@@ -4,11 +4,23 @@ import type { AxiosRequestConfig, AxiosResponse } from "axios";
 /* =========================================
    🌐 BASE URL (ENV READY)
 ========================================= */
+// export const BASE_URL =
+//   import.meta.env.VITE_API_BASE_URL || "http://localhost:5001/api";
+
+// export const FILE_BASE_URL =
+//   import.meta.env.VITE_FILE_BASE_URL || "http://localhost:5001";
+
+const host = window.location.hostname;
+
 export const BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:5001/api";
+  host === "localhost"
+    ? "http://localhost:5001/api"
+    : `http://${host}:5001/api`;
 
 export const FILE_BASE_URL =
-  import.meta.env.VITE_FILE_BASE_URL || "http://localhost:5001";
+  host === "localhost"
+    ? "http://localhost:5001"
+    : `http://${host}:5001`;
 
 /* =========================================
    🔥 AXIOS INSTANCE

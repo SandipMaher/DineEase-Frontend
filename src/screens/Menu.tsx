@@ -5,13 +5,14 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { FiSearch, FiShoppingCart } from "react-icons/fi";
 import customerAPI, { CUSTOMER_PATH, FILE_BASE_URL } from "../common/API.ts"; // ✅ use customer API
 import { colors } from "../common/Colors";
-
+import ARModal from "../ui/components/ARModal";
 type Dish = {
   _id: string;
   name: string;
   description: string;
   price: number;
   image: string;
+  video: string;
   isAvailable: boolean;
   categoryId: {
     _id: string;
@@ -35,6 +36,8 @@ export default function Menu() {
   const [query, setQuery] = useState("");
 
   const [cartCount, setCartCount] = useState(0);
+
+  const [arModel, setArModel] = useState<string | null>(null);
 
   const addToCart = (dish: Dish) => {
     const existingCart = JSON.parse(localStorage.getItem("cart") || "[]");
@@ -174,7 +177,6 @@ export default function Menu() {
       return categoryMatch && searchMatch && d.isAvailable;
     });
   }, [selectedCategory, query, dishes]);
-  
 
   /* ================= UI ================= */
   return (
@@ -289,7 +291,7 @@ export default function Menu() {
                   <div className="flex gap-2 mt-3">
                     <button
                       onClick={() =>
-                        navigate(`/ar/${dish._id}?tableId=${tableId}`)
+                        setArModel(`${FILE_BASE_URL}${dish.video}`)
                       }
                       className="flex-1 text-sm py-2 rounded-xl font-semibold"
                       style={{
@@ -306,7 +308,7 @@ export default function Menu() {
                       hover:bg-gray-300 hover:shadow-md 
                       active:scale-95 active:translate-y-[1px] active:shadow-inner
                       transition-all duration-150"
-                       style={{
+                      style={{
                         backgroundColor: colors.primary,
                         color: colors.white,
                       }}
@@ -345,6 +347,12 @@ export default function Menu() {
           )}
         </button>
       </div>
+      {arModel && (
+  <ARModal
+    modelUrl={arModel}
+    onClose={() => setArModel(null)}
+  />
+)}
     </div>
   );
 }

@@ -5,6 +5,27 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { colors } from "../common/Colors";
 import { FiArrowLeft, FiMaximize2 } from "react-icons/fi";
 import customerAPI, { CUSTOMER_PATH, FILE_BASE_URL } from "../common/API";
+import ARScene from "./ARScene";
+
+declare global {
+  namespace JSX {
+    interface IntrinsicElements {
+      "model-viewer": React.DetailedHTMLProps<
+        React.HTMLAttributes<HTMLElement>,
+        HTMLElement
+      > & {
+        src?: string;
+        ar?: boolean;
+        "ar-modes"?: string;
+        "camera-controls"?: boolean;
+        "auto-rotate"?: boolean;
+        "shadow-intensity"?: string;
+        "environment-image"?: string;
+        exposure?: string;
+      };
+    }
+  }
+}
 
 export default function ARView() {
   const nav = useNavigate();
@@ -17,6 +38,11 @@ export default function ARView() {
   const [dish, setDish] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const modelUrl =
+  dish?.video && dish.video.includes(".glb")
+    ? `${FILE_BASE_URL}${dish.video}`
+    : null;
 
   // Fetch dish details using GetPublicMenu API (same as Menu page)
   useEffect(() => {
@@ -111,115 +137,26 @@ export default function ARView() {
 
       {/* AR canvas placeholder */}
       <div className="flex min-h-screen items-center justify-center px-4 pt-20">
-        <div className="w-full max-w-md">
-          <div
-            className="rounded-3xl border p-6 shadow-2xl"
-            style={{
-              borderColor: colors.neutral?.[700] ?? "#374151",
-              backgroundColor: colors.neutral?.[800] ?? "#1F2937",
-            }}
-          >
-            {/* Dish Image or Icon */}
-            <div className="flex justify-center">
-              {dish?.image && !loading ? (
-                <img 
-                  src={`${FILE_BASE_URL}${dish.image}`}
-                  alt={dish.name}
-                  className="h-20 w-20 rounded-2xl object-cover shadow-lg"
-                />
-              ) : (
-                <div 
-                  className="flex h-20 w-20 items-center justify-center rounded-2xl shadow-lg" 
-                  style={{ backgroundColor: colors.primary ?? "#16A34A" }}
-                >
-                  <FiMaximize2 size={28} style={{ color: colors.white ?? "#fff" }} />
-                </div>
-              )}
-            </div>
+  <div className="w-full max-w-md">
 
-            {/* Title */}
-            <h1 className="mt-4 text-center text-xl font-extrabold" style={{ color: colors.white ?? "#fff" }}>
-              AR View
-            </h1>
-            
-            {/* Dish Details */}
-            {loading ? (
-              <p className="mt-2 text-center text-sm font-semibold animate-pulse" style={{ color: colors.neutral?.[300] ?? "#D1D5DB" }}>
-                Loading dish...
-              </p>
-            ) : error ? (
-              <p className="mt-2 text-center text-sm font-semibold" style={{ color: colors.danger ?? "#EF4444" }}>
-                {error}
-              </p>
-            ) : dish ? (
-              <>
-                <p className="mt-2 text-center text-lg font-bold" style={{ color: colors.primary }}>
-                  {dish.name}
-                </p>
-
-                {dish.description && (
-                  <p className="text-center text-xs mt-2 line-clamp-2" style={{ color: colors.neutral?.[300] ?? "#D1D5DB" }}>
-                    {dish.description}
-                  </p>
-                )}
-              </>
-            ) : null}
-
-            {/* Description */}
-            <p className="mt-4 text-center text-sm leading-relaxed" style={{ color: colors.neutral?.[200] ?? "#E5E7EB" }}>
-              Point your camera at the table to see this dish in 3D.
-            </p>
-
-            {/* Feature bullets */}
-            <div className="mt-5 space-y-2">
-              <div className="flex items-center justify-center gap-2 text-xs" style={{ color: colors.neutral?.[300] ?? "#D1D5DB" }}>
-                <div className="h-1.5 w-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: colors.primary }}></div>
-                <span>360° view</span>
-              </div>
-              <div className="flex items-center justify-center gap-2 text-xs" style={{ color: colors.neutral?.[300] ?? "#D1D5DB" }}>
-                <div className="h-1.5 w-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: colors.primary }}></div>
-                <span>Realistic size</span>
-              </div>
-              <div className="flex items-center justify-center gap-2 text-xs" style={{ color: colors.neutral?.[300] ?? "#D1D5DB" }}>
-                <div className="h-1.5 w-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: colors.primary }}></div>
-                <span>See on your table</span>
-              </div>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="mt-6 space-y-2">
-              <button
-                onClick={() => {
-                  addToCart();
-                  nav(`/cart?tableId=${tableId}`);
-                }}
-                disabled={loading || !!error || !dish}
-                className="w-full rounded-xl py-3.5 text-sm font-extrabold transition-all active:scale-[0.98] hover:opacity-90 shadow-lg disabled:opacity-50 disabled:active:scale-100"
-                style={{ backgroundColor: colors.primary ?? "#16A34A", color: colors.white ?? "#fff" }}
-              >
-                Add to Cart
-                
-                 {/* {dish?.price > 0 && `• ₹${dish.price}`} */}
-              </button>
-              
-
-
-              <button
-                onClick={() => nav(`/menu?tableId=${tableId}`)}
-                className="w-full text-xs font-semibold py-2 transition-all hover:underline active:scale-95"
-                style={{ color: colors.neutral?.[400] ?? "#9CA3AF" }}
-              >
-                Continue Browsing
-              </button>
-            </div>
-          </div>
-
-          {/* AR Instructions */}
-          <div className="mt-3 text-center text-xs" style={{ color: colors.neutral?.[500] ?? "#6B7280" }}>
-            <p>Well-lit area • Move slowly</p>
-          </div>
-        </div>
+    {!loading && modelUrl ? (
+     <ARScene modelUrl={modelUrl} />
+    ) : (
+      <div
+        className="rounded-3xl border p-6 shadow-2xl text-center"
+        style={{
+          borderColor: colors.neutral?.[700] ?? "#374151",
+          backgroundColor: colors.neutral?.[800] ?? "#1F2937",
+        }}
+      >
+        <p style={{ color: colors.white }}>
+          3D model not available for this dish
+        </p>
       </div>
+    )}
+
+  </div>
+</div>
     </div>
   );
 }
