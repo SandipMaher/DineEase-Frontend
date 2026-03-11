@@ -5,7 +5,7 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { colors } from "../common/Colors";
 import { FiArrowLeft, FiMaximize2 } from "react-icons/fi";
 import customerAPI, { CUSTOMER_PATH, FILE_BASE_URL } from "../common/API";
-import ARScene from "./ARScene";
+import ARModal from "../ui/components/ARModal";
 
 declare global {
   namespace JSX {
@@ -140,7 +140,9 @@ export default function ARView() {
   <div className="w-full max-w-md">
 
     {!loading && modelUrl ? (
-     <ARScene modelUrl={modelUrl} />
+     <ARModal modelUrl={modelUrl}
+     onClose={() => nav(-1)}
+ />
     ) : (
       <div
         className="rounded-3xl border p-6 shadow-2xl text-center"

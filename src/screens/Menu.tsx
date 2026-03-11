@@ -290,9 +290,14 @@ export default function Menu() {
                   {/* Side-by-side buttons - exactly like your original */}
                   <div className="flex gap-2 mt-3">
                     <button
-                      onClick={() =>
-                        setArModel(`${FILE_BASE_URL}${dish.video}`)
-                      }
+                      onClick={() => {
+                        if (!dish.video || !dish.video.includes(".glb")) {
+                          alert("3D model not available for this dish");
+                          return;
+                        }
+
+                        setArModel(`${FILE_BASE_URL}${dish.video}`);
+                      }}
                       className="flex-1 text-sm py-2 rounded-xl font-semibold"
                       style={{
                         backgroundColor: colors.neutral[200],
@@ -348,11 +353,8 @@ export default function Menu() {
         </button>
       </div>
       {arModel && (
-  <ARModal
-    modelUrl={arModel}
-    onClose={() => setArModel(null)}
-  />
-)}
+        <ARModal modelUrl={arModel} onClose={() => setArModel(null)} />
+      )}
     </div>
   );
 }
