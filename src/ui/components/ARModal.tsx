@@ -152,39 +152,31 @@ export default function ARModal({
         style={{ width: "100%", height: "100vh" }}
       /> */}
 
-      <model-viewer
-        ref={viewerRef}
-        src={modelUrl}
-        poster="/ar-loading.jpg"
-
-        ar
-        ar-modes="scene-viewer webxr quick-look"
-        ar-placement="floor"
-
-        scale="0.2 0.2 0.2"
-
-        camera-controls
-        touch-action="pan-y"
-        
-        camera-orbit="0deg 65deg 1.8m"
-        camera-target="0m 0.05m 0m"
-        min-camera-orbit="auto auto 60%"
-        max-camera-orbit="auto 100deg auto"
-
-        field-of-view="30deg"
-        min-field-of-view="15deg"
-        max-field-of-view="90deg"
-
-        auto-rotate={!loading}
-        rotation-per-second="8deg"
-
-        shadow-intensity="1.6"
-        environment-image="neutral"
-
-        exposure="1"
-        style={{ width: "100%", height: "100vh" }}
-      />
-
+      {/* @ts-ignore */}
+<model-viewer
+  ref={viewerRef}
+  src={modelUrl}
+  poster="/ar-loading.jpg"
+  ar
+  ar-modes="scene-viewer webxr quick-look"
+  ar-placement="floor"
+  scale="0.2 0.2 0.2"
+  camera-controls
+  touch-action="pan-y"
+  camera-orbit="0deg 65deg 1.8m"
+  camera-target="0m 0.05m 0m"
+  min-camera-orbit="auto auto 60%"
+  max-camera-orbit="auto 100deg auto"
+  field-of-view="30deg"
+  min-field-of-view="15deg"
+  max-field-of-view="90deg"
+  auto-rotate={!loading}
+  rotation-per-second="8deg"
+  shadow-intensity="1.6"
+  environment-image="neutral"
+  exposure="1"
+  style={{ width: "100%", height: "100vh" }}
+/>
       <button
         onClick={handleAR} disabled={loading}
         style={{
