@@ -7,25 +7,25 @@ import { FiArrowLeft, FiMaximize2 } from "react-icons/fi";
 import customerAPI, { CUSTOMER_PATH, FILE_BASE_URL } from "../common/API";
 import ARModal from "../ui/components/ARModal";
 
-declare global {
-  namespace JSX {
-    interface IntrinsicElements {
-      "model-viewer": React.DetailedHTMLProps<
-        React.HTMLAttributes<HTMLElement>,
-        HTMLElement
-      > & {
-        src?: string;
-        ar?: boolean;
-        "ar-modes"?: string;
-        "camera-controls"?: boolean;
-        "auto-rotate"?: boolean;
-        "shadow-intensity"?: string;
-        "environment-image"?: string;
-        exposure?: string;
-      };
-    }
-  }
-}
+// declare global {
+//   namespace JSX {
+//     interface IntrinsicElements {
+//       "model-viewer": React.DetailedHTMLProps<
+//         React.HTMLAttributes<HTMLElement>,
+//         HTMLElement
+//       > & {
+//         src?: string;
+//         ar?: boolean;
+//         "ar-modes"?: string;
+//         "camera-controls"?: boolean;
+//         "auto-rotate"?: boolean;
+//         "shadow-intensity"?: string;
+//         "environment-image"?: string;
+//         exposure?: string;
+//       };
+//     }
+//   }
+// }
 
 export default function ARView() {
   const nav = useNavigate();
