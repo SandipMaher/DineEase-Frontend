@@ -29,11 +29,11 @@ import type { AxiosRequestConfig, AxiosResponse } from "axios";
 
 export const BASE_URL =
   import.meta.env.VITE_API_BASE_URL ||
-  "https://resto-backend-olp1.onrender.com/api";
+  "https://restro-backend-olp1.onrender.com/api";
 
 export const FILE_BASE_URL =
   import.meta.env.VITE_FILE_BASE_URL ||
-  "https://resto-backend-olp1.onrender.com";
+  "https://restro-backend-olp1.onrender.com";
 
 /* =========================================
    🔥 AXIOS INSTANCE
