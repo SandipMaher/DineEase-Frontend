@@ -13,6 +13,7 @@ export const colors = {
   danger: "#D93025",
 
   /* WHITE & BACKGROUND */
+  black: "#000000",
   white: "#FFFFFF",
   background: "#F3F4F6",     // Main page background (soft grey)
 

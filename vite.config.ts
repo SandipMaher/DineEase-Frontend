@@ -14,6 +14,7 @@ export default defineConfig({
   plugins: [react(), basicSsl()],
   server: {
     https: true,
-    host: true,
+    host: "0.0.0.0",
+    port:5173,
   },
 });
