@@ -7,7 +7,7 @@ declare global {
         src?: string;
         ar?: boolean;
         autoplay?: boolean;
-        cameraControls?: boolean;
+        "camera-controls"?: boolean;
         exposure?: string;
       };
     }
