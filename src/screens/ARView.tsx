@@ -48,6 +48,8 @@ export default function ARView() {
     ? dish.video
     : null;
 
+  console.log("Model URL:", modelUrl);
+
   // Fetch dish details using GetPublicMenu API (same as Menu page)
   useEffect(() => {
     if (!tableId || !dishId) return;
