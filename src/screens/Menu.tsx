@@ -13,6 +13,7 @@ type Dish = {
   price: number;
   image: string;
   video: string;
+  isVeg: boolean;
   isAvailable: boolean;
   categoryId: {
     _id: string;
@@ -30,7 +31,11 @@ export default function Menu() {
   const [loading, setLoading] = useState(true);
 
   const [restaurantName, setRestaurantName] = useState("");
+  const [restaurantLogo, setRestaurantLogo] = useState("");
+  const [restaurantLocation, setRestaurantLocation] = useState("");
   const [tableNumber, setTableNumber] = useState("");
+
+  const [vegFilter, setVegFilter] = useState("all");
 
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [query, setQuery] = useState("");
@@ -145,8 +150,9 @@ export default function Menu() {
         const data = res.data || res;
 
         setRestaurantName(data.restaurantName);
+        setRestaurantLogo(data.restaurantLogo);
+        setRestaurantLocation(data.restaurantLocation);
         setTableNumber(data.tableNumber);
-
         setDishes(data.dishes);
         setCategories(["All", ...data.categories.map((c: any) => c.name)]);
       } catch (err) {
@@ -192,13 +198,30 @@ export default function Menu() {
         <div className="max-w-md mx-auto">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-full bg-yellow-500 flex items-center justify-center text-white font-bold">
-                🍽
-              </div>
-              <h1 className="text-lg font-bold">
-                {restaurantName || "Restaurant"}
-              </h1>
-            </div>
+
+  {/* Restaurant Logo */}
+  <img
+    src={
+      restaurantLogo
+        ? `${FILE_BASE_URL}${restaurantLogo}`
+        : "/restaurant.png"
+    }
+    alt="logo"
+    className="h-10 w-10 rounded-full object-cover"
+  />
+
+  {/* Name + City */}
+  <div className="flex flex-col leading-tight">
+    <h1 className="text-lg font-bold">
+      {restaurantName || "Restaurant"}
+    </h1>
+
+    <span className="text-xs text-gray-500">
+      📍 {restaurantLocation}
+    </span>
+  </div>
+
+</div>
 
             <div
               className="px-4 py-1 rounded-xl font-semibold shadow"
@@ -275,17 +298,41 @@ export default function Menu() {
                 />
 
                 <div className="flex-1 flex flex-col justify-between min-w-0">
-                  <div className="flex justify-between items-center gap-2">
-                    <h3 className="font-bold text-base truncate">
-                      {dish.name}
-                    </h3>
-                    <p
-                      className="text- font-semibold whitespace-nowrap"
-                      style={{ color: colors.textPrimary }}
-                    >
-                      ₹{dish.price}
-                    </p>
-                  </div>
+                <div className="flex items-center justify-between">
+
+  {/* Name + Veg Icon */}
+  <div className="flex items-center gap-2">
+
+    {/* Veg / NonVeg Icon */}
+    <div
+      className="w-4 h-4 border rounded-sm flex items-center justify-center"
+      style={{
+        borderColor: dish.isVeg ? "#16a34a" : "#dc2626"
+      }}
+    >
+      <div
+        className="w-2 h-2 rounded-full"
+        style={{
+          backgroundColor: dish.isVeg ? "#16a34a" : "#dc2626"
+        }}
+      />
+    </div>
+
+    <h3 className="font-bold text-base truncate">
+      {dish.name}
+    </h3>
+
+  </div>
+
+  {/* Price */}
+  <p
+    className="font-semibold whitespace-nowrap"
+    style={{ color: colors.textPrimary }}
+  >
+    ₹{dish.price}
+  </p>
+
+</div>
 
                   {/* Side-by-side buttons - exactly like your original */}
                   <div className="flex gap-2 mt-3">

@@ -39,9 +39,13 @@ export default function ARView() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // const modelUrl =
+  // dish?.video && dish.video.includes(".glb")
+  //   ? `${FILE_BASE_URL}${dish.video}`
+  //   : null;
   const modelUrl =
   dish?.video && dish.video.includes(".glb")
-    ? `${FILE_BASE_URL}${dish.video}`
+    ? dish.video
     : null;
 
   // Fetch dish details using GetPublicMenu API (same as Menu page)

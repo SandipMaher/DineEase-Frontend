@@ -120,13 +120,16 @@ export default function ARModal({
     }}
   >
     <img
-      src="/foodimage.jpg"
-      style={{
-        width: 120,
-        marginBottom: 20,
-        animation: "spin 3s linear infinite",
-      }}
-    />
+  src="/foodimage.jpg"
+  style={{
+    width: 120,
+    height: 120,        // important
+    objectFit: "cover", // keeps image properly cropped
+    borderRadius: "50%", // 👈 makes it a perfect circle
+    marginBottom: 20,
+    animation: "spin 3s linear infinite",
+  }}
+/>
 
     <p style={{ fontSize: 18 }}>Preparing your dish...</p>
   </div>
