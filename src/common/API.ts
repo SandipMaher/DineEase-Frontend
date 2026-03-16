@@ -5,10 +5,10 @@ import type { AxiosRequestConfig, AxiosResponse } from "axios";
    🌐 BASE URL (ENV READY)
 ========================================= */
 // export const BASE_URL =
-//   import.meta.env.VITE_API_BASE_URL || "http://localhost:5001/api";
+//   import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
 
 // export const FILE_BASE_URL =
-//   import.meta.env.VITE_FILE_BASE_URL || "http://localhost:5001";
+//   import.meta.env.VITE_FILE_BASE_URL || "http://localhost:5000";
 
 // const host = window.location.hostname;
 
