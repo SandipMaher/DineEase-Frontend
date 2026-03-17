@@ -184,6 +184,22 @@ export default function Menu() {
     });
   }, [selectedCategory, query, dishes]);
 
+
+  useEffect(() => {
+  if (!dishes.length) return;
+
+  // preload only first 2-3 dishes (safe for mobile)
+  dishes.slice(0, 3).forEach((dish) => {
+    if (dish.video && dish.video.includes(".glb")) {
+      fetch(dish.video, { cache: "force-cache" })
+        .then(() => {
+          console.log("Preloaded:", dish.video);
+        })
+        .catch(() => {});
+    }
+  });
+}, [dishes]);
+
   /* ================= UI ================= */
   return (
     <div
@@ -200,11 +216,7 @@ export default function Menu() {
             <div className="flex items-center gap-3">
               {/* Restaurant Logo */}
               <img
-                src={
-                  restaurantLogo
-                    ? `${FILE_BASE_URL}${restaurantLogo}`
-                    : "/restaurant.png"
-                }
+               src={restaurantLogo || "/restaurant.png"}
                 alt="logo"
                 className="h-10 w-10 rounded-full object-cover"
               />
@@ -286,11 +298,9 @@ export default function Menu() {
                 }}
               >
                 <img
-                  src={
-                    dish.image
-                      ? `${FILE_BASE_URL}${dish.image}`
-                      : "/foodimage.jpg"
-                  }
+                  
+                   src={dish.image || "/foodimage.jpg"}
+
                   alt={dish.name}
                   className="w-24 h-24 rounded-full object-cover border shadow-sm"
                 />
