@@ -211,7 +211,7 @@ export default function Menu() {
         className="sticky top-0 px-4 pt-6 pb-4 z-20"
         style={{ backgroundColor: colors.white }}
       >
-        <div className="max-w-md mx-auto">
+        <div className="max-w-md mx-auto w-full">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               {/* Restaurant Logo */}
@@ -223,11 +223,11 @@ export default function Menu() {
 
               {/* Name + City */}
               <div className="flex flex-col leading-tight">
-                <h1 className="text-lg font-bold">
+                <h1 className="text-sm sm:text-lg font-bold truncate max-w-[140px] sm:max-w-none">
                   {restaurantName || "Restaurant"}
                 </h1>
 
-                <span className="text-xs text-gray-500">
+                <span className="text-[10px] sm:text-xs text-gray-500 truncate max-w-[140px] sm:max-w-none">
                   📍 {restaurantLocation}
                 </span>
               </div>
@@ -256,7 +256,7 @@ export default function Menu() {
           </div>
 
           {/* CATEGORIES */}
-          <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+          <div className="mt-4 flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
             {categories.map((cat) => {
               const active = cat === selectedCategory;
               return (
@@ -279,7 +279,7 @@ export default function Menu() {
       </div>
 
       {/* DISH LIST */}
-      <div className="px-4 mt-4">
+      <div className="px-3 sm:px-4 mt-4">
         <div className="max-w-md mx-auto space-y-4">
           {loading && (
             <div className="text-center text-gray-500 mt-10">
@@ -291,7 +291,7 @@ export default function Menu() {
             filtered.map((dish) => (
               <div
                 key={dish._id}
-                className="p-4 flex gap-4 rounded-2xl"
+                className="p-3 flex gap-3 rounded-2xl items-start"
                 style={{
                   backgroundColor: colors.card,
                   boxShadow: colors.shadow,
@@ -302,13 +302,13 @@ export default function Menu() {
                    src={dish.image || "/foodimage.jpg"}
 
                   alt={dish.name}
-                  className="w-24 h-24 rounded-full object-cover border shadow-sm"
+                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover border shadow-sm flex-shrink-0"
                 />
 
                 <div className="flex-1 flex flex-col justify-between min-w-0">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     {/* Name + Veg Icon */}
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 ">
                       {/* Veg / NonVeg Icon */}
                       <div
                         className="w-4 h-4 border rounded-sm flex items-center justify-center"
@@ -324,14 +324,14 @@ export default function Menu() {
                         />
                       </div>
 
-                      <h3 className="font-bold text-base truncate">
+                      <h3 className="font-bold text-sm sm:text-base truncate">
                         {dish.name}
                       </h3>
                     </div>
 
                     {/* Price */}
                     <p
-                      className="font-semibold whitespace-nowrap"
+                      className="font-semibold text-sm whitespace-nowrap"
                       style={{ color: colors.textPrimary }}
                     >
                       ₹{dish.price}
@@ -339,7 +339,7 @@ export default function Menu() {
                   </div>
 
                   {/* Side-by-side buttons - exactly like your original */}
-                  <div className="flex gap-2 mt-3">
+                  <div className="flex flex-col sm:flex-row gap-2 mt-3">
                     <button
                       onClick={() => {
                         if (!dish.video || !dish.video.includes(".glb")) {
@@ -349,7 +349,7 @@ export default function Menu() {
 
                         setArModel(dish.video);
                       }}
-                      className="flex-1 text-sm py-2 rounded-xl font-semibold"
+                      className="w-full sm:flex-1 text-xs sm:text-sm py-2 rounded-xl font-semibold"
                       style={{
                         backgroundColor: colors.neutral[200],
                         color: colors.textPrimary,
@@ -360,7 +360,7 @@ export default function Menu() {
 
                     <button
                       onClick={() => addToCart(dish)}
-                      className="flex-1 text-sm py-2 rounded-xl font-semibold 
+                      className="w-full sm:flex-1 text-xs sm:text-sm py-2 rounded-xl font-semibold 
                       hover:bg-gray-300 hover:shadow-md 
                       active:scale-95 active:translate-y-[1px] active:shadow-inner
                       transition-all duration-150"
@@ -385,7 +385,7 @@ export default function Menu() {
       </div>
 
       {/* FLOATING CART */}
-      <div className="fixed bottom-6 right-6 z-50">
+      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50">
         <button
           onClick={() => navigate(`/cart?tableId=${tableId}`)}
           className="relative text-white w-14 h-14 flex items-center justify-center rounded-full shadow-xl transition-all active:scale-90"
