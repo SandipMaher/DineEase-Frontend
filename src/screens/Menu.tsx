@@ -2,10 +2,12 @@
 
 import React, { useMemo, useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { FiSearch, FiShoppingCart } from "react-icons/fi";
+import { FiSearch, FiShoppingCart, FiSlash } from "react-icons/fi";
 import customerAPI, { CUSTOMER_PATH, FILE_BASE_URL } from "../common/API.ts"; // ✅ use customer API
 import { colors } from "../common/Colors";
 import ARModal from "../ui/components/ARModal";
+import { FiMinus, FiPlus } from "react-icons/fi";
+import { MdBlock } from "react-icons/md";
 type Dish = {
   _id: string;
   name: string;
@@ -29,6 +31,7 @@ export default function Menu() {
   const [dishes, setDishes] = useState<Dish[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
+  const [arLoading, setArLoading] = useState(false);
 
   const [restaurantName, setRestaurantName] = useState("");
   const [restaurantLogo, setRestaurantLogo] = useState("");
@@ -44,29 +47,78 @@ export default function Menu() {
 
   const [arModel, setArModel] = useState<string | null>(null);
 
-  const addToCart = (dish: Dish) => {
-    const existingCart = JSON.parse(localStorage.getItem("cart") || "[]");
+  const [refresh, setRefresh] = useState(0);
 
-    const itemIndex = existingCart.findIndex(
-      (item: any) => item._id === dish._id,
-    );
+const getCart = () => {
+  try {
+    return JSON.parse(localStorage.getItem("cart") || "[]");
+  } catch {
+    return [];
+  }
+};
+const getCartItem = (id: string) => {
+  return getCart().find((item: any) => item._id === id);
+};
 
-    if (itemIndex > -1) {
-      existingCart[itemIndex].qty += 1;
-    } else {
-      existingCart.push({
-        _id: dish._id,
-        name: dish.name,
-        price: dish.price,
-        image: dish.image,
-        qty: 1,
-      });
-    }
+  // const addToCart = (dish: Dish) => {
+  //   const existingCart = JSON.parse(localStorage.getItem("cart") || "[]");
 
-    localStorage.setItem("cart", JSON.stringify(existingCart));
+  //   const itemIndex = existingCart.findIndex(
+  //     (item: any) => item._id === dish._id,
+  //   );
 
-    updateCartCount(); // ✅ update UI counter
-  };
+  //   if (itemIndex > -1) {
+  //     existingCart[itemIndex].qty += 1;
+  //   } else {
+  //     existingCart.push({
+  //       _id: dish._id,
+  //       name: dish.name,
+  //       price: dish.price,
+  //       image: dish.image,
+  //       qty: 1,
+  //     });
+  //   }
+
+  //   localStorage.setItem("cart", JSON.stringify(existingCart));
+
+  //   updateCartCount(); // ✅ update UI counter
+  // };
+const addToCart = (dish: Dish) => {
+  const cart = getCart();
+
+  const index = cart.findIndex((i: any) => i._id === dish._id);
+
+  if (index > -1) {
+    cart[index].qty += 1;
+  } else {
+    cart.push({
+      _id: dish._id,
+      name: dish.name,
+      price: dish.price,
+      image: dish.image,
+      qty: 1,
+    });
+  }
+
+
+  localStorage.setItem("cart", JSON.stringify(cart));
+  updateCartCount();
+  setRefresh((p) => p + 1); // 🔥 IMPORTANT
+};
+
+ const decQty = (id: string) => {
+  const cart = getCart();
+
+  const updated = cart
+    .map((item: any) =>
+      item._id === id ? { ...item, qty: item.qty - 1 } : item
+    )
+    .filter((item: any) => item.qty > 0);
+
+  localStorage.setItem("cart", JSON.stringify(updated));
+  updateCartCount();
+  setRefresh((p) => p + 1); // 🔥 IMPORTANT
+};
 
   const updateCartCount = () => {
     const cart = JSON.parse(localStorage.getItem("cart") || "[]");
@@ -75,10 +127,12 @@ export default function Menu() {
     setCartCount(cart.length);
   };
 
-  // useEffect(() => {
-  //   updateCartCount();
-  // }, []);
+  useEffect(() => {
+    updateCartCount();
+  }, []);
 
+
+  
   // /* ================= FETCH MENU ================= */
   // useEffect(() => {
   //   if (!tableId) return;
@@ -184,39 +238,39 @@ export default function Menu() {
     });
   }, [selectedCategory, query, dishes]);
 
-
   useEffect(() => {
-  if (!dishes.length) return;
+    if (!dishes.length) return;
 
-  // preload only first 2-3 dishes (safe for mobile)
-  dishes.slice(0, 3).forEach((dish) => {
-    if (dish.video && dish.video.includes(".glb")) {
-      fetch(dish.video, { cache: "force-cache" })
-        .then(() => {
-          console.log("Preloaded:", dish.video);
-        })
-        .catch(() => {});
-    }
-  });
-}, [dishes]);
+    // preload only first 2-3 dishes (safe for mobile)
+    dishes.slice(0, 3).forEach((dish) => {
+      if (dish.video && dish.video.includes(".glb")) {
+        fetch(dish.video, { cache: "force-cache" })
+          .then(() => {
+            console.log("Preloaded:", dish.video);
+          })
+          .catch(() => {});
+      }
+    });
+  }, [dishes]);
 
   /* ================= UI ================= */
   return (
-    <div
-      className="min-h-screen pb-24"
-      style={{ backgroundColor: colors.background }}
-    >
+   <div
+    className="min-h-screen w-full flex justify-center"
+    style={{ backgroundColor: colors.background }}
+  >
+    <div className="w-full max-w-md min-h-screen pb-24 bg-white">
       {/* HEADER */}
       <div
         className="sticky top-0 px-4 pt-6 pb-4 z-20"
         style={{ backgroundColor: colors.white }}
       >
-        <div className="max-w-md mx-auto w-full">
+        <div className="w-full px-3 sm:px-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               {/* Restaurant Logo */}
               <img
-               src={restaurantLogo || "/restaurant.png"}
+                src={restaurantLogo || "/restaurant.png"}
                 alt="logo"
                 className="h-10 w-10 rounded-full object-cover"
               />
@@ -245,7 +299,9 @@ export default function Menu() {
           </div>
 
           {/* SEARCH */}
-          <div className="mt-4 flex items-center bg-gray-100 rounded-full px-4 py-2">
+          <div className="mt-4 flex items-center bg-gray-100 border rounded-full px-4 py-2"
+               style={{borderColor:colors.neutral[400]}}
+               >
             <FiSearch className="text-gray-500" />
             <input
               value={query}
@@ -267,7 +323,7 @@ export default function Menu() {
                   style={{
                     backgroundColor: active ? colors.primary : colors.white,
                     color: active ? colors.white : colors.neutral[700],
-                    borderColor: active ? colors.primary : colors.border,
+                    borderColor: active ? colors.primary : colors.neutral[400],
                   }}
                 >
                   {cat}
@@ -279,8 +335,8 @@ export default function Menu() {
       </div>
 
       {/* DISH LIST */}
-      <div className="px-3 sm:px-4 mt-4">
-        <div className="max-w-md mx-auto space-y-4">
+      <div className="px-2 sm:px-4 mt-4">
+        <div className="w-full space-y-4">
           {loading && (
             <div className="text-center text-gray-500 mt-10">
               Loading menu...
@@ -288,24 +344,27 @@ export default function Menu() {
           )}
 
           {!loading &&
-            filtered.map((dish) => (
+            filtered.map((dish) => {
+  const hasAR = dish.video && dish.video.includes(".glb"); 
+  const cartEntry = getCartItem(dish._id);// ✅ ADD HERE
+
+  return(
+              
               <div
                 key={dish._id}
-                className="p-3 flex gap-3 rounded-2xl items-start"
+                className="p-3 flex gap-3 items-center rounded-2xl items-start"
                 style={{
                   backgroundColor: colors.card,
                   boxShadow: colors.shadow,
                 }}
               >
                 <img
-                  
-                   src={dish.image || "/foodimage.jpg"}
-
+                  src={dish.image || "/foodimage.jpg"}
                   alt={dish.name}
-                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover border shadow-sm flex-shrink-0"
+                  className="w-20 h-20 rounded-full object-cover border shadow-sm flex-shrink-0"
                 />
 
-                <div className="flex-1 flex flex-col justify-between min-w-0">
+                <div className="flex-1 flex flex-col justify-between min-w-0 gap-5">
                   <div className="flex items-center justify-between gap-2">
                     {/* Name + Veg Icon */}
                     <div className="flex items-center gap-2 ">
@@ -339,28 +398,34 @@ export default function Menu() {
                   </div>
 
                   {/* Side-by-side buttons - exactly like your original */}
-                  <div className="flex flex-col sm:flex-row gap-2 mt-3">
+                  <div className="flex gap-2 mt-3">
                     <button
                       onClick={() => {
-                        if (!dish.video || !dish.video.includes(".glb")) {
-                          alert("3D model not available for this dish");
-                          return;
-                        }
+                         if (!hasAR) return;
 
+                        setArLoading(true);
                         setArModel(dish.video);
+
+                        setTimeout(() => {
+                          setArLoading(false);
+                        }, 1500);
                       }}
-                      className="w-full sm:flex-1 text-xs sm:text-sm py-2 rounded-xl font-semibold"
+                      disabled={!hasAR}
+                      className="flex-1 h-[40px] flex items-center justify-center text-xs sm:text-sm rounded-2xl font-semibold border"
                       style={{
-                        backgroundColor: colors.neutral[200],
-                        color: colors.textPrimary,
-                      }}
+                backgroundColor: hasAR ? colors.neutral[200] : "#e5e7eb",
+                color: hasAR ? colors.textPrimary : colors.neutral[500],
+                borderColor: colors.neutral[400],
+                cursor: hasAR ? "pointer" : "not-allowed",
+                opacity: hasAR ? 1 : 0.6,
+              }}
                     >
-                      View in AR
+                      {hasAR ? "View in AR" : " ⃠ View in AR"}
                     </button>
 
-                    <button
+                    {/* <button
                       onClick={() => addToCart(dish)}
-                      className="w-full sm:flex-1 text-xs sm:text-sm py-2 rounded-xl font-semibold 
+                      className="flex-1 text-xs sm:text-sm py-2 rounded-xl font-semibold 
                       hover:bg-gray-300 hover:shadow-md 
                       active:scale-95 active:translate-y-[1px] active:shadow-inner
                       transition-all duration-150"
@@ -370,11 +435,47 @@ export default function Menu() {
                       }}
                     >
                       Add to Cart
-                    </button>
+                    </button> */}
+                    {cartEntry ? (
+  <div className="flex-1 h-[40px] flex items-center justify-between bg-white border rounded-2xl"
+       style={{
+        borderColor:colors.primary
+       }}>
+    <button
+      onClick={() => decQty(dish._id)}
+      className="h-8 w-8 flex items-center justify-center font-bold"
+    >
+      <FiMinus size={14} />
+    </button>
+
+    <span className="text-sm font-bold text-green-600">
+      {cartEntry.qty}
+    </span>
+
+    <button
+      onClick={() => addToCart(dish)}
+      className="h-8 w-8 flex items-center justify-center font-bold text-green-600"
+    >
+      <FiPlus size={14} />
+    </button>
+  </div>
+) : (
+  <button
+    onClick={() => addToCart(dish)}
+    className="flex-1 h-[40px] text-xs sm:text-sm rounded-2xl font-semibold"
+    style={{
+      backgroundColor: colors.primary,
+      color: colors.white,
+    }}
+  >
+    Add to Cart
+  </button>
+)}
                   </div>
                 </div>
               </div>
-            ))}
+  );
+})}
 
           {!loading && filtered.length === 0 && (
             <div className="text-center text-gray-500 mt-10">
@@ -403,9 +504,24 @@ export default function Menu() {
           )}
         </button>
       </div>
-      {arModel && (
-        <ARModal modelUrl={arModel} onClose={() => setArModel(null)} />
+      {arLoading && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+          <div className="bg-white px-6 py-4 rounded-xl shadow-lg text-center">
+            <div className="animate-spin w-6 h-6 border-2 border-gray-300 border-t-green-500 rounded-full mx-auto mb-2" />
+            <p className="text-sm font-medium">Opening AR...</p>
+          </div>
+        </div>
       )}
+      {arModel && (
+        <ARModal
+          modelUrl={arModel}
+          onClose={() => {
+            setArModel(null);
+            setArLoading(false);
+          }}
+        />
+      )}
+    </div>
     </div>
   );
 }
