@@ -7,7 +7,7 @@ import { colors } from "../common/Colors";
 import Lottie from "lottie-react";
 import orderLoading from "../assets/order-loading.json";
 
-type OrderStatus = "pending" | "active" | "paid" | "rejected" | "cancelled";
+type OrderStatus = "pending" | "active" | "completed" | "rejected" | "cancelled";
 
 export default function OrderWaiting() {
   const nav = useNavigate();
@@ -42,7 +42,7 @@ export default function OrderWaiting() {
 
         console.log("Polling order status:", s);
 
-        if (s === "active" || s === "paid") {
+        if (s === "active" || s === "completed") {
           stopRef.current = true;
           nav(`/order-success/${orderId}?tableId=${tableId ?? ""}`, {
             replace: true,
