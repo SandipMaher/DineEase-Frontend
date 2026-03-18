@@ -65,3 +65,45 @@ body {
   margin: 0;
   padding: 0;
 }
+/* PARTICLES */
+.confetti {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 10px;
+  opacity: 0;
+  border-radius: 2px;
+  transform: translate(-50%, -50%);
+  animation: explode 1.6s ease-out forwards;
+}
+
+/* colors */
+.confetti:nth-child(2n) { background: #facc15; }
+.confetti:nth-child(3n) { background: #22c55e; }
+.confetti:nth-child(4n) { background: #4ade80; }
+.confetti:nth-child(5n) { background: #16a34a; }
+
+/* CENTER EXPLOSION */
+@keyframes explode {
+  0% {
+    transform: translate(-50%, -50%) scale(0.3);
+    opacity: 1;
+  }
+
+  40% {
+    transform: translate(
+      calc(-50% + var(--x) * 0.8px),
+      calc(-50% + var(--y) * 0.8px)
+    ) scale(1);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translate(
+      calc(-50% + var(--x) * 1.5px),
+      calc(-50% + var(--y) * 1.5px + 200px)
+    ) rotate(720deg);
+    opacity: 0;
+  }
+}

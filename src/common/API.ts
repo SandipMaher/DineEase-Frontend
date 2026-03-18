@@ -10,32 +10,32 @@ import type { AxiosRequestConfig, AxiosResponse } from "axios";
 // export const FILE_BASE_URL =
 //   import.meta.env.VITE_FILE_BASE_URL || "http://localhost:5000";
 
-// const host = window.location.hostname;
+const host = window.location.hostname;
 
-// export const BASE_URL =
-//   host === "localhost"
-//     ? "http://localhost:5001/api"
-//     : `http://${host}:5001/api`;
+export const BASE_URL =
+  host === "localhost"
+    ? "http://localhost:5001/api"
+    : `http://${host}:5001/api`;
 
-// export const FILE_BASE_URL =
-//   host === "localhost"
-//     ? "http://localhost:5001"
-//     : `http://${host}:5001`;
+export const FILE_BASE_URL =
+  host === "localhost"
+    ? "http://localhost:5001"
+    : `http://${host}:5001`;
 
 
 /* =========================================
    🌐 BASE URL
 ========================================= */
 
-export const BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ||
-  "https://restro-backend-olp1.onrender.com/api";
-  import.meta.env.VITE_API_BASE_URL ||
-  "https://restro-backend-olp1.onrender.com/api";
+// export const BASE_URL =
+//   import.meta.env.VITE_API_BASE_URL ||
+//   "https://restro-backend-olp1.onrender.com/api";
+//   import.meta.env.VITE_API_BASE_URL ||
+//   "https://restro-backend-olp1.onrender.com/api";
 
-export const FILE_BASE_URL =
-  import.meta.env.VITE_FILE_BASE_URL ||
-  "https://restro-backend-olp1.onrender.com";
+// export const FILE_BASE_URL =
+//   import.meta.env.VITE_FILE_BASE_URL ||
+//   "https://restro-backend-olp1.onrender.com";
 
 /* =========================================
    🔥 AXIOS INSTANCE

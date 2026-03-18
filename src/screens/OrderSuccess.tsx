@@ -13,6 +13,8 @@ export default function OrderSuccess() {
   const tableId = params.get("tableId");
   const [tableNumber, setTableNumber] = useState("");
   const [orderNumber, setOrderNumber] = useState("");
+  const [orderItems, setOrderItems] = useState([]);
+  const [showConfetti, setShowConfetti] = useState(true);
 
   useEffect(() => {
     if (!tableId) return;
@@ -36,30 +38,84 @@ export default function OrderSuccess() {
     fetchTable();
   }, [tableId]);
 
-  return (
+  useEffect(() => {
+  if (!orderId) return;
+
+  const fetchOrder = async () => {
+    try {
+      const res = await customerAPI(
+        "GET",
+        CUSTOMER_PATH.GetOrderById(orderId)
+      );
+
+      const data = res.data || res;
+
+      setOrderItems(data.items || []);
+    } catch (err) {
+      console.error("Order fetch failed", err);
+    }
+  };
+
+  fetchOrder();
+}, [orderId]);
+
+useEffect(() => {
+  const timer = setTimeout(() => {
+    setShowConfetti(false);
+  }, 2500);
+
+  return () => clearTimeout(timer);
+}, []);
+
+return (
   <div
     className="min-h-screen"
     style={{
       background: `linear-gradient(180deg, ${colors.neutral[50]} 0%, ${colors.neutral[100]} 100%)`,
     }}
   >
-    <div className="flex min-h-screen items-center justify-center px-4 py-10">
+  {/* {showConfetti && (
+  <div className="pointer-events-none absolute inset-0 overflow-hidden z-0">
+    {[...Array(100)].map((_, i) => {
+      const angle = Math.random() * 2 * Math.PI;
+      const radius = Math.random() * 200;
+
+      const x = Math.cos(angle) * radius;
+      const y = Math.sin(angle) * radius;
+
+      return (
+        <span
+          key={i}
+          className="confetti"
+          style={{
+            "--x": x,
+            "--y": y,
+            animationDelay: `${Math.random() * 0.2}s`,
+          } as React.CSSProperties}
+        />
+      );
+    })}
+  </div>
+)} */}
+    <div className="flex min-h-screen justify-center">
+  <div className="w-full max-w-[420px] min-h-screen px-4 py-6">
       <div className="w-full max-w-md">
         <div
-          className="rounded-3xl border p-8 text-center shadow-2xl"
+          className="rounded-3xl border p-6 text-center shadow-2xl"
           style={{
             backgroundColor: colors.card,
             borderColor: colors.border,
             boxShadow: colors.shadow,
           }}
         >
+          
           {/* Success Icon with animation */}
           <div className="relative mx-auto mb-2">
             {/* <div className="absolute inset-0 animate-ping rounded-full" style={{ backgroundColor: colors.primary, opacity: 0.3 }}></div> */}
             <div className= "absolute" style={{ backgroundColor: colors.primary, opacity: 0.3 }}></div>
 
             <div
-              className="relative mx-auto flex h-20 w-20 items-center justify-center rounded-2xl shadow-lg"
+              className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-2xl shadow-lg"
               style={{ backgroundColor: colors.primary }}
             >
               <FiCheckCircle size={32} style={{ color: colors.white }} />
@@ -114,6 +170,38 @@ export default function OrderSuccess() {
             </div>
           </div>
 
+          {/* Ordered Items */}
+{orderItems.length > 0 && (
+  <div
+    className="mt-5 rounded-xl p-4"
+    style={{ backgroundColor: colors.neutral[50] }}
+  >
+    <h3
+      className="text-sm font-bold mb-3"
+      style={{ color: colors.textPrimary }}
+    >
+      Ordered Items
+    </h3>
+
+    <div className="space-y-2">
+      {orderItems.map((item: any, index) => (
+        <div
+          key={index}
+          className="flex justify-between text-sm"
+        >
+          <span style={{ color: colors.textPrimary }}>
+            {item.name} × {item.quantity}
+          </span>
+
+          <span style={{ color: colors.textMuted }}>
+            ₹{item.price * item.quantity}
+          </span>
+        </div>
+      ))}
+    </div>
+  </div>
+)}
+
           {/* Action Buttons */}
           <div className="mt-7 space-y-3">
             <button
@@ -136,6 +224,7 @@ export default function OrderSuccess() {
           Thank you for ordering! We'll notify you when your order is ready.
         </p>
       </div>
+    </div>
     </div>
   </div>
 );
