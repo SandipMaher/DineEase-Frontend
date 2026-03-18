@@ -20,6 +20,7 @@ export default function Cart() {
   const tableId = params.get("tableId");
   const [tableNumber, setTableNumber] = useState("");
 
+
   // UI demo state (later replace with real cart store)
  const [items, setItems] = useState<CartItem[]>([]);
 
@@ -123,17 +124,12 @@ useEffect(() => {
 
 /* ================= UI ================= */
 return (
-  <div
-    className="min-h-screen"
-    style={{
-      background: `linear-gradient(180deg, ${colors.neutral?.[50] ?? "#F9FAFB"} 0%, ${colors.neutral?.[100] ?? "#F3F4F6"} 100%)`,
-    }}
-  >
-    <div className="w-full px-4 py-5 pb-32">
+  <div className="min-h-screen w-full flex justify-center"
+     style={{ backgroundColor: colors.background }}>
+    <div className="w-full max-w-md mx-auto px-3 sm:px-4 py-4 pb-32">
       {/* Center the content on larger screens */}
-      <div className="max-w-md mx-auto">
         {/* Header */}
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2 sticky top-0 z-20 bg-white pb-2">
           <button
             onClick={() => nav(`/menu?tableId=${tableId}`)}
             className="flex items-center gap-2 rounded-3xl px-4 py-2.5 text-sm font-bold transition-all active:scale-95"
@@ -175,34 +171,36 @@ return (
             {items.map((i) => (
               <div
                 key={i._id}
-                className="flex items-center gap-4 rounded-2xl p-4 shadow-sm"
+                className="flex items-center gap-3 rounded-3xl border p-3 sm:p-4"
                 style={{
                   backgroundColor: colors.card,
                   border: `1px solid ${colors.border}`,
+                  borderColor:colors.neutral[300],
                 }}
               >
                 {/* Dish Image */}
-                <img
-                  src={
-                    i.image
-                      ? `${FILE_BASE_URL}${i.image}`
-                      : "/foodimage.jpg"
-                  }
-                  alt={i.name}
-                  className="w-16 h-16 rounded-2xl object-cover shadow-sm"
-                />
+               <div className="w-16 h-16 rounded-full overflow-hidden bg-gray-100">
+  <img
+    src={i.image || "/foodimage.jpg"}
+    alt={i.name}
+    onError={(e) => {
+      (e.currentTarget as HTMLImageElement).src = "/foodimage.jpg";
+    }}
+    className="w-full h-full object-cover"
+  />
+</div>
 
                 {/* Dish Info */}
                 <div className="flex-1 min-w-0">
                   <p
-                    className="font-bold text-base truncate"
+                    className="font-bold text-sm sm:text-base truncate"
                     style={{ color: colors.textPrimary }}
                   >
                     {i.name}
                   </p>
 
                   <p
-                    className="text-sm mt-1 font-semibold"
+                    className="text-xs sm:text-sm mt-1 font-semibold"
                     style={{ color: colors.textPrimary }}
                   >
                     ₹{i.price}
@@ -214,7 +212,7 @@ return (
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => dec(i._id)}
-                      className="w-9 h-9 flex items-center justify-center rounded-full transition-all active:scale-90 hover:opacity-90"
+                      className="w-8 h-8 flex items-center justify-center rounded-full transition-all active:scale-90 hover:opacity-90"
                       style={{
                         backgroundColor: colors.primary,
                         color: colors.white,
@@ -232,7 +230,7 @@ return (
 
                     <button
                       onClick={() => inc(i._id)}
-                      className="w-9 h-9 flex items-center justify-center rounded-full transition-all active:scale-90 hover:opacity-90"
+                      className="w-8 h-8 flex items-center justify-center rounded-full transition-all active:scale-90 hover:opacity-90"
                       style={{
                         backgroundColor: colors.primary,
                         color: colors.white,
@@ -278,10 +276,11 @@ return (
           {/* Summary Card */}
           {items.length > 0 && (
             <div
-              className="mt-6 rounded-2xl p-5 shadow-sm"
+              className="mt-5 rounded-2xl p-4 sm:p-5 shadow-sm"
               style={{
                 backgroundColor: colors.card,
                 border: `1px solid ${colors.border}`,
+               borderColor:colors.neutral[300],
               }}
             >
               <h2 className="text-base font-bold mb-3" style={{ color: colors.textPrimary }}>Bill Details</h2>
@@ -305,7 +304,7 @@ return (
             </div>
           )}
         </div>
-      </div>
+      
     </div>
 
     {/* Place Order Button - Fixed at Bottom */}
@@ -314,7 +313,7 @@ return (
         <div className="max-w-md mx-auto">
           <button
             onClick={placeOrder}
-            className="w-full py-4 rounded-2xl font-bold text-lg transition-all active:scale-[0.98] hover:opacity-90 shadow-lg"
+            className="w-full py-3 sm:py-4 rounded-2xl font-bold text-base sm:text-lg transition-all active:scale-[0.98] hover:opacity-90 shadow-lg"
             style={{
               backgroundColor: colors.primary,
               color: colors.white,

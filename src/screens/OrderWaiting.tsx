@@ -192,14 +192,6 @@ export default function OrderWaiting() {
               </>
             )}
           </div>
-
-          {/* Bottom decoration (optional) */}
-          <p
-            className="text-center text-xs mt-4"
-            style={{ color: colors.textMuted }}
-          >
-            Order ID: {orderId?.slice(-8) || "..."}
-          </p>
         </div>
       </div>
     </div>
