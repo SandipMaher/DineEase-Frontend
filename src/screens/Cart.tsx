@@ -65,7 +65,7 @@ const placeOrder = async () => {
   try {
     const payload = {
       tableId,
-        source: "qr",
+        source: "online",
       items: items.map((i) => ({
         dishId: i._id,
         name: i.name,
