@@ -47,38 +47,27 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="relative overflow-hidden">
-      {/* Background */}
-      <div className="bg-slate-900">
-        {/* Pattern layer (pure CSS, no image needed) */}
-        <div className="pointer-events-none absolute inset-0 opacity-20">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_30%,rgba(255,255,255,0.18)_0,transparent_35%),radial-gradient(circle_at_70%_60%,rgba(255,255,255,0.12)_0,transparent_40%),radial-gradient(circle_at_40%_90%,rgba(255,255,255,0.10)_0,transparent_45%)]" />
-          <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.08)_1px,transparent_1px)] bg-[length:26px_26px]" />
+    <footer className="w-full bg-white border-t">
+      <div className="px-4 py-6 flex flex-col items-center gap-4">
+        
+        {/* Social Icons */}
+        <div className="flex items-center gap-4">
+          {socials.map((s) => (
+            <a
+              key={s.label}
+              href={s.href}
+              className="h-12 w-12 rounded-full border-2 border-yellow-400 text-yellow-400 flex items-center justify-center
+                         hover:bg-yellow-400 hover:text-black transition"
+            >
+              {s.icon}
+            </a>
+          ))}
         </div>
 
-        <div className="relative px-4 sm:px-6 md:px-10 py-10">
-          <div className="mx-auto max-w-[1200px] flex flex-col sm:flex-row items-center justify-between gap-6">
-            {/* Social icons */}
-            <div className="flex items-center gap-4">
-              {socials.map((s) => (
-                <a
-                  key={s.label}
-                  href={s.href}
-                  aria-label={s.label}
-                  className="h-12 w-12 rounded-full border-2 border-yellow-400 text-yellow-400 flex items-center justify-center
-                             hover:bg-yellow-400 hover:text-slate-900 transition"
-                >
-                  {s.icon}
-                </a>
-              ))}
-            </div>
-
-            {/* Right text */}
-            <div className="text-sm text-slate-200/90">
-              © {new Date().getFullYear()} All Rights Reserved By{" "}
-              <span className="font-semibold text-slate-100">DigiMark</span>
-            </div>
-          </div>
+        {/* Text BELOW icons */}
+        <div className="text-sm text-black text-center">
+          © {new Date().getFullYear()} All Rights Reserved By{" "}
+          <span className="font-semibold">DineEase</span>
         </div>
       </div>
     </footer>
