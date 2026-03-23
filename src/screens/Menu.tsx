@@ -8,6 +8,7 @@ import { colors } from "../common/Colors";
 import ARModal from "../ui/components/ARModal";
 import { FiMinus, FiPlus } from "react-icons/fi";
 import { MdBlock } from "react-icons/md";
+import Footer from "../ui/components/Footer.tsx";
 type Dish = {
   _id: string;
   name: string;
@@ -256,14 +257,12 @@ const addToCart = (dish: Dish) => {
   /* ================= UI ================= */
   return (
    <div
-    className="min-h-screen w-full flex justify-center px-2 sm:px-4"
+    className="w-full flex justify-center px-2 sm:px-4"
     style={{ backgroundColor: colors.background }}
   >
     <div className="
       w-full 
       max-w-md 
-      min-h-screen 
-      sm:min-h-[95vh] 
       sm:mt-4 
       sm:rounded-3xl 
       sm:shadow-xl 
@@ -495,6 +494,11 @@ const addToCart = (dish: Dish) => {
           )}
         </div>
       </div>
+
+      {/* FOOTER LINE
+<div className="text-center py-6 text-sm font-medium text-gray-500">
+  <Footer/>
+</div> */}
 
       {/* FLOATING CART */}
       <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50">
