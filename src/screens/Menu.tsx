@@ -256,10 +256,21 @@ const addToCart = (dish: Dish) => {
   /* ================= UI ================= */
   return (
    <div
-    className="min-h-screen w-full flex justify-center"
+    className="min-h-screen w-full flex justify-center px-2 sm:px-4"
     style={{ backgroundColor: colors.background }}
   >
-    <div className="w-full max-w-md min-h-screen pb-24 bg-white">
+    <div className="
+      w-full 
+      max-w-md 
+      min-h-screen 
+      sm:min-h-[95vh] 
+      sm:mt-4 
+      sm:rounded-3xl 
+      sm:shadow-xl 
+      overflow-hidden
+      bg-white
+      pb-24
+    ">
       {/* HEADER */}
       <div
         className="sticky top-0 px-4 pt-6 pb-4 z-20"
@@ -346,7 +357,7 @@ const addToCart = (dish: Dish) => {
           {!loading &&
             filtered.map((dish) => {
   const hasAR = dish.video && dish.video.includes(".glb"); 
-  const cartEntry = getCartItem(dish._id);// ✅ ADD HERE
+  const cartEntry = getCartItem(dish._id);
 
   return(
               
