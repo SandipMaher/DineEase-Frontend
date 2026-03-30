@@ -103,7 +103,9 @@ GetPublicOrderStatus: (id: string) => `/orders/public/${id}`,
   GetTables: "/tables",
   GetPublicTable: (tableId: string) => `/tables/public/${tableId}`,
   GetPublicMenu: (tableId: string) => `/menu/public/menu/${tableId}`,
-  
+
+
+  GetAdminProfile: "/admin/profile",
 } as const;
 
 /* =========================================
