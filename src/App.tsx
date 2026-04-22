@@ -12,6 +12,8 @@ import OrderSuccess from "./screens/OrderSuccess";
 import Scan from "./screens/Scan";
 import OrderWaiting from "./screens/OrderWaiting";
 
+import CustomerReviewPage from "./screens/CustomerReviewPage";  
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -33,6 +35,9 @@ export default function App() {
         <Route path="/cart" element={<Cart />} />
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/order-success/:orderId" element={<OrderSuccess />} />
+
+        {/* New */}
+        <Route path="/review" element={<CustomerReviewPage />} />
 
         {/* Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />

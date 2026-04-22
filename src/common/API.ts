@@ -104,6 +104,17 @@ GetPublicOrderStatus: (id: string) => `/orders/public/${id}`,
   GetTables: "/tables",
   GetPublicTable: (tableId: string) => `/tables/public/${tableId}`,
   GetPublicMenu: (tableId: string) => `/menu/public/menu/${tableId}`,
+
+
+  /* ---------- REVIEWS ---------- */
+SubmitReview: "/reviews/submit",
+
+Reviews: "/reviews", // GET all reviews
+CreateReview: "/reviews", // POST create review
+GetReviewById: (id: string) => `/reviews/${id}`,
+UpdateReview: (id: string) => `/reviews/${id}`,
+DeleteReview: (id: string) => `/reviews/${id}`,
+
   
 } as const;
 
