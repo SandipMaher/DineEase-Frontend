@@ -105,8 +105,10 @@ GetPublicOrderStatus: (id: string) => `/orders/public/${id}`,
   GetPublicMenu: (tableId: string) => `/menu/public/menu/${tableId}`,
 
 GetAdminProfile: "/admin/profile",
+
   /* ---------- REVIEWS ---------- */
-SubmitReview: "/reviews/submit",
+// SubmitReview: "/reviews/submit",
+SubmitReview: "/reviews",
 
 Reviews: "/reviews", // GET all reviews
 CreateReview: "/reviews", // POST create review

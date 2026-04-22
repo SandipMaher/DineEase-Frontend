@@ -14,7 +14,7 @@ export default function CustomerReviewPage() {
 
   const handleSubmit = async () => {
     try {
-      await API("POST", CUSTOMER_PATH.CreateReview, {
+      await API("POST", CUSTOMER_PATH.SubmitReview, {
         orderId,
         rating,
         comment,
