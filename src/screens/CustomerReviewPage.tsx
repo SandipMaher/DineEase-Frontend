@@ -18,6 +18,7 @@ export default function CustomerReviewPage() {
         orderId,
         rating,
         comment,
+        
       });
 
       setSubmitted(true);
