@@ -61,29 +61,7 @@ const getCartItem = (id: string) => {
   return getCart().find((item: any) => item._id === id);
 };
 
-  // const addToCart = (dish: Dish) => {
-  //   const existingCart = JSON.parse(localStorage.getItem("cart") || "[]");
-
-  //   const itemIndex = existingCart.findIndex(
-  //     (item: any) => item._id === dish._id,
-  //   );
-
-  //   if (itemIndex > -1) {
-  //     existingCart[itemIndex].qty += 1;
-  //   } else {
-  //     existingCart.push({
-  //       _id: dish._id,
-  //       name: dish.name,
-  //       price: dish.price,
-  //       image: dish.image,
-  //       qty: 1,
-  //     });
-  //   }
-
-  //   localStorage.setItem("cart", JSON.stringify(existingCart));
-
-  //   updateCartCount(); // ✅ update UI counter
-  // };
+ 
 const addToCart = (dish: Dish) => {
   const cart = getCart();
 
